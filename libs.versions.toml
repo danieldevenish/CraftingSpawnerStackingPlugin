@@ -1,0 +1,24 @@
+[versions]
+kotlin = "2.0.21"
+shadow = "8.3.5"
+
+userdev = "1.7.7"
+pluginyml = "0.6.0"
+runtask = "2.3.1"
+
+
+
+
+[libraries]
+kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+shadow = { module = "com.gradleup.shadow:com.gradleup.shadow.gradle.plugin", version.ref = "shadow" }
+
+userdev = { module = "io.papermc.paperweight.userdev:io.papermc.paperweight.userdev.gradle.plugin", version.ref = "userdev" }
+pluginyml = { module = "net.minecrell.plugin-yml.paper:net.minecrell.plugin-yml.paper.gradle.plugin", version.ref = "pluginyml" }
+runtask = { module = "xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugin", version.ref = "runtask" }
+
+
+
+[bundles]
+
+[plugins]
