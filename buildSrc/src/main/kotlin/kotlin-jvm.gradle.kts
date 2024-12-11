@@ -9,6 +9,7 @@ plugins {
 
 repositories {
 	mavenCentral()
+	maven("https://jitpack.io")
 }
 
 kotlin {

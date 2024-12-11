@@ -7,6 +7,7 @@ pluginyml = "0.6.0"
 runtask = "2.3.1"
 
 configurate = "4.1.2"
+lamp = "3.3.2"
 
 
 [libraries]
@@ -18,5 +19,8 @@ pluginyml = { module = "net.minecrell.plugin-yml.paper:net.minecrell.plugin-yml.
 runtask = { module = "xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugin", version.ref = "runtask" }
 
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
+lamp-common = { module = "com.github.Revxrsal.Lamp:common", version.ref = "lamp" }
+lamp-bukkit = { module = "com.github.Revxrsal.Lamp:bukkit", version.ref = "lamp" }
+lamp-brigadier = { module = "com.github.Revxrsal.Lamp:brigadier", version.ref = "lamp" }
 
 [bundles]
