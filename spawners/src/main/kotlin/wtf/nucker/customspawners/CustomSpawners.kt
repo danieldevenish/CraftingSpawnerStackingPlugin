@@ -19,7 +19,7 @@ class CustomSpawners : JavaPlugin() {
 		config = ConfigManager.loadConfig<SettingsConfig>("config.yml")
 
 		when(config.storage.type) {
-			"yml" -> storage = YamlStorage()
+			"yaml" -> storage = YamlStorage()
 			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
 		}
 
@@ -30,7 +30,7 @@ class CustomSpawners : JavaPlugin() {
 		commandManager = BukkitCommandHandler.create(this)
 
 		commandManager.register(
-			EctoplasmCommand(),
+			EctoplasmCommand(storage),
 		)
 
 		commandManager.enableAdventure()
@@ -38,10 +38,5 @@ class CustomSpawners : JavaPlugin() {
 			register()
 		}
 		commandManager.registerBrigadier()
-
-		when(config.storage.type) {
-			"yml" -> storage = YamlStorage()
-			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
-		}
 	}
 }

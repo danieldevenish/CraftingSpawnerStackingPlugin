@@ -4,12 +4,14 @@ import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 import revxrsal.commands.annotation.Command
 import revxrsal.commands.bukkit.annotation.CommandPermission
+import wtf.nucker.customspawners.data.storage.DataStorage
 
-class EctoplasmCommand() {
+class EctoplasmCommand(private val storage: DataStorage) {
 
 	@Command("ectoplasm")
 	@CommandPermission("customspawners.ectoplasm")
 	fun ectoplasmCommand(player: Player) {
-		player.sendMessage(Component.text("0"))
+		val data = storage.retrieveData(player)
+		player.sendMessage(Component.text(data.eco))
 	}
 }
