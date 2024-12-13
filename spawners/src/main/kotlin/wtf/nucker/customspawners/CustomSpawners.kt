@@ -38,5 +38,10 @@ class CustomSpawners : JavaPlugin() {
 			register()
 		}
 		commandManager.registerBrigadier()
+
+		when(config.storage.type) {
+			"yml" -> storage = YamlStorage()
+			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
+		}
 	}
 }
