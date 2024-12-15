@@ -6,5 +6,6 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
 data class SpawnerData(
-	val location: Location = Location(Bukkit.getWorlds().first(), 0.0, 0.0, 0.0)
+	val location: Location = Location(Bukkit.getWorlds().first(), 0.0, 0.0, 0.0),
+	val type: String = "",
 )
