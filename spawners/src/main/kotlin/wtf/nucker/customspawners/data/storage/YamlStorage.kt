@@ -3,6 +3,7 @@ package wtf.nucker.customspawners.data.storage
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
 import wtf.nucker.customspawners.config.ConfigManager
+import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.PlayerData
 import wtf.nucker.customspawners.data.SpawnerData
 import java.util.*
@@ -46,5 +47,9 @@ class YamlStorage : DataStorage {
 		val section = file.node("spawner.$id")
 		section.set(newData)
 		loader.save(file)
+	}
+
+	override fun getAllSpawnerData(): List<SpawnerData> {
+		return file.node("spawner").childrenList().map { it.get(SpawnerData::class.java)!! }
 	}
 }

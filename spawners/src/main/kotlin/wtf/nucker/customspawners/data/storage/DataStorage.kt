@@ -18,4 +18,6 @@ interface DataStorage {
 	fun retrieveSpawnerData(id: String): SpawnerData
 
 	fun updateSpawnerData(id: String, newData: SpawnerData)
+
+	fun getAllSpawnerData(): List<SpawnerData>
 }
