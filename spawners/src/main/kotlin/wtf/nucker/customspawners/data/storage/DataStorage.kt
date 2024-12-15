@@ -19,5 +19,5 @@ interface DataStorage {
 
 	fun updateSpawnerData(id: String, newData: SpawnerData)
 
-	fun getAllSpawnerData(): List<SpawnerData>
+	fun getAllSpawnerData(): Map<String, SpawnerData>
 }

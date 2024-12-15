@@ -49,7 +49,7 @@ class YamlStorage : DataStorage {
 		loader.save(file)
 	}
 
-	override fun getAllSpawnerData(): List<SpawnerData> {
-		return file.node("spawner").childrenList().map { it.get(SpawnerData::class.java)!! }
+	override fun getAllSpawnerData(): Map<String, SpawnerData> {
+		return file.node("spawner").childrenList().associate { it.key().toString() to it.get(SpawnerData::class.java)!! }
 	}
 }
