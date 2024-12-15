@@ -4,6 +4,7 @@ import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
 import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.data.PlayerData
+import wtf.nucker.customspawners.data.SpawnerData
 import java.util.*
 
 
@@ -13,8 +14,8 @@ class YamlStorage : DataStorage {
 	private val file: CommentedConfigurationNode = loader.load()
 
 
-	override fun retrieveData(uuid: UUID): PlayerData {
-		val section = file.node(uuid.toString())
+	override fun retrievePlayerData(uuid: UUID): PlayerData {
+		val section = file.node("player.$uuid")
 		if(section.empty()) {
 			val data = PlayerData()
 			section.set(data)
@@ -24,8 +25,25 @@ class YamlStorage : DataStorage {
 		return section.get(PlayerData::class.java)!!
 	}
 
-	override fun updateData(uuid: UUID, newData: PlayerData) {
-		val section = file.node(uuid.toString())
+	override fun updatePlayerData(uuid: UUID, newData: PlayerData) {
+		val section = file.node("player.$uuid")
+		section.set(newData)
+		loader.save(file)
+	}
+
+	override fun retrieveSpawnerData(id: String): SpawnerData {
+		val section = file.node("spawner.$id")
+		if(section.empty()) {
+			val data = SpawnerData()
+			section.set(data)
+			loader.save(file)
+			return data
+		}
+		return section.get(SpawnerData::class.java)!!
+	}
+
+	override fun updateSpawnerData(id: String, newData: SpawnerData) {
+		val section = file.node("spawner.$id")
 		section.set(newData)
 		loader.save(file)
 	}

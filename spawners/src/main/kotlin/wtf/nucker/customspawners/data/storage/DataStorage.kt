@@ -2,15 +2,20 @@ package wtf.nucker.customspawners.data.storage
 
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.data.PlayerData
+import wtf.nucker.customspawners.data.SpawnerData
 import java.util.UUID
 
 interface DataStorage {
 
-	fun retrieveData(uuid: UUID): PlayerData
+	fun retrievePlayerData(uuid: UUID): PlayerData
 
-	fun retrieveData(player: Player): PlayerData {
-		return retrieveData(player.uniqueId)
+	fun retrievePlayerData(player: Player): PlayerData {
+		return retrievePlayerData(player.uniqueId)
 	}
 
-	fun updateData(uuid: UUID, newData: PlayerData)
+	fun updatePlayerData(uuid: UUID, newData: PlayerData)
+
+	fun retrieveSpawnerData(id: String): SpawnerData
+
+	fun updateSpawnerData(id: String, newData: SpawnerData)
 }
