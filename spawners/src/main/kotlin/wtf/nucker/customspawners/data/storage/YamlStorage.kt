@@ -4,7 +4,6 @@ import org.bukkit.Location
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
 import wtf.nucker.customspawners.config.ConfigManager
-import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.PlayerData
 import wtf.nucker.customspawners.data.SpawnerData
 import java.util.*
@@ -34,8 +33,9 @@ class YamlStorage : DataStorage {
 	}
 
 	override fun addSpawnerData(data: SpawnerData) {
-		val newList = listOf(getSpawnerData(), data)
-		file.node("spawners").set(newList)
+		val newList = getSpawnerData().toMutableList().also { it.add(data) }
+		file.node("spawners").setList(SpawnerData::class.java, newList)
+		loader.save(file)
 	}
 
 	override fun removeSpawnerData(location: Location) {

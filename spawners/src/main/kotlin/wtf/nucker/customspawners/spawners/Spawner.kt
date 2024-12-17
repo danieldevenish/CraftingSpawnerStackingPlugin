@@ -3,6 +3,7 @@ package wtf.nucker.customspawners.spawners
 import org.bukkit.block.Block
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.util.WeightedRandomPicker
+import kotlin.time.Duration.Companion.seconds
 
 class Spawner(private val id: String, private val settings: SpawnerConfig, private val block: Block) {
 
@@ -13,7 +14,7 @@ class Spawner(private val id: String, private val settings: SpawnerConfig, priva
 	}
 
 	internal fun checkTrigger(): Boolean {
-		if(System.currentTimeMillis() - lastTrigger <= settings.spawnRate) {
+		if(System.currentTimeMillis() - lastTrigger >= settings.spawnRate.seconds.inWholeMilliseconds) {
 			if(!block.hasMetadata("spawner-$id")) {
 				// TODO: break block
 				return false

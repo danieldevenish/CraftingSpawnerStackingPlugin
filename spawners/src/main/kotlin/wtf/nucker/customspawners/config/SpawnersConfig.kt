@@ -4,7 +4,6 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.entity.EntityType
-import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
 
@@ -20,8 +19,8 @@ data class SpawnerConfig(
 	@Comment("Leave lists empty for no condition checks")
 	val conditions: SpawnConditions = SpawnConditions(),
 	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
-	val paperItem: ItemStack = ItemStack(Material.PAPER),
-	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD)
+//	val paperItem: ItemStack = ItemStack(Material.PAPER),
+//	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD)
 ) {
 	@ConfigSerializable
 	data class SpawnLocation(
@@ -35,7 +34,7 @@ data class SpawnerConfig(
 		val type: String = "MOB", // TODO: Use enum
 		val id: String = EntityType.CREEPER.name,
 		val chance: Double = 1.0,
-		val group: String
+		val group: String = ""
 	)
 
 	@ConfigSerializable
