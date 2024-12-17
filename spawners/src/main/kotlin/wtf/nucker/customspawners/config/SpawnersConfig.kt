@@ -15,8 +15,7 @@ data class SpawnerConfig(
 	val spawnQuantity: Int = 1,
 	val maxMobs: Int = 20,
 	val stackable: Boolean = true,
-	val mobs: List<MobsConfig> = emptyList(),
-	val items: List<ItemsConfig> = emptyList(),
+	val spawns: List<SpawnConfig> = emptyList(),
 	val groupChances: Map<String, Double> = mapOf("group1" to 0.5),
 	@Comment("Leave lists empty for no condition checks")
 	val conditions: SpawnConditions = SpawnConditions(),
@@ -32,18 +31,11 @@ data class SpawnerConfig(
 	)
 
 	@ConfigSerializable
-	data class MobsConfig(
-		val mob: EntityType = EntityType.ZOMBIE,
-		@Comment("Set chance to 1 for guarantee that mob will spawn")
+	data class SpawnConfig(
+		val type: String = "MOB", // TODO: Use enum
+		val id: String = EntityType.CREEPER.name,
 		val chance: Double = 1.0,
-		val group: String = "group1"
-	)
-	@ConfigSerializable
-	data class ItemsConfig(
-		val mob: EntityType = EntityType.ZOMBIE,
-		@Comment("Set chance to 1 for guarantee that mob will spawn")
-		val chance: Double = 1.0,
-		val group: String = ""
+		val group: String
 	)
 
 	@ConfigSerializable
