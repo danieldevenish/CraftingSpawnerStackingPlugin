@@ -4,16 +4,26 @@ import org.bukkit.block.Block
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.util.WeightedRandomPicker
 
-class Spawner(private val settings: SpawnerConfig, block: Block) {
+class Spawner(private val id: String, private val settings: SpawnerConfig, private val block: Block) {
 
-	var lastTrigger: Long = -1
-		private set
+	private var lastTrigger: Long = -1
 
 	init {
-
+		trigger()
 	}
 
-	fun trigger() {
+	internal fun checkTrigger(): Boolean {
+		if(System.currentTimeMillis() - lastTrigger <= settings.spawnRate) {
+			if(!block.hasMetadata("spawner-$id")) {
+				// TODO: break block
+				return false
+			}
+			return true
+		}
+		return false
+	}
+
+	internal fun trigger() {
 		val groups: MutableMap<String, MutableList<SpawnerConfig.SpawnConfig>> = mutableMapOf()
 
 		for (spawn in settings.spawns) {
@@ -40,9 +50,10 @@ class Spawner(private val settings: SpawnerConfig, block: Block) {
 				runSpawn(it)
 			}
 		}
+		lastTrigger = System.currentTimeMillis()
 	}
 
 	private fun runSpawn(spawn: SpawnerConfig.SpawnConfig) {
-
+		println("Spawning " + spawn.id)
 	}
 }
