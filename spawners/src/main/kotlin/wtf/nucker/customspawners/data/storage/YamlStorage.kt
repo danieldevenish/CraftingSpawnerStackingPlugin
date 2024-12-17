@@ -1,5 +1,6 @@
 package wtf.nucker.customspawners.data.storage
 
+import org.bukkit.Location
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
 import wtf.nucker.customspawners.config.ConfigManager
@@ -32,24 +33,16 @@ class YamlStorage : DataStorage {
 		loader.save(file)
 	}
 
-	override fun retrieveSpawnerData(id: String): SpawnerData {
-		val section = file.node("spawner.$id")
-		if(section.empty()) {
-			val data = SpawnerData()
-			section.set(data)
-			loader.save(file)
-			return data
-		}
-		return section.get(SpawnerData::class.java)!!
+	override fun addSpawnerData(data: SpawnerData) {
+		val newList = listOf(getSpawnerData(), data)
+		file.node("spawners").set(newList)
 	}
 
-	override fun updateSpawnerData(id: String, newData: SpawnerData) {
-		val section = file.node("spawner.$id")
-		section.set(newData)
-		loader.save(file)
+	override fun removeSpawnerData(location: Location) {
+		TODO("Not yet implemented")
 	}
 
-	override fun getAllSpawnerData(): List<SpawnerData> {
-		return file.node("spawner").childrenList().map { it.get(SpawnerData::class.java)!! }
+	override fun getSpawnerData(): List<SpawnerData> {
+		return file.node("spawners").getList(SpawnerData::class.java)!!
 	}
 }

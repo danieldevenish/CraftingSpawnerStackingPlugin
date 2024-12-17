@@ -1,5 +1,6 @@
 package wtf.nucker.customspawners.data.storage
 
+import org.bukkit.Location
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.data.PlayerData
 import wtf.nucker.customspawners.data.SpawnerData
@@ -15,9 +16,9 @@ interface DataStorage {
 
 	fun updatePlayerData(uuid: UUID, newData: PlayerData)
 
-	fun retrieveSpawnerData(id: String): SpawnerData
+	fun addSpawnerData(data: SpawnerData)
 
-	fun updateSpawnerData(id: String, newData: SpawnerData)
+	fun removeSpawnerData(location: Location)
 
-	fun getAllSpawnerData(): List<SpawnerData>
+	fun getSpawnerData(): List<SpawnerData>
 }
