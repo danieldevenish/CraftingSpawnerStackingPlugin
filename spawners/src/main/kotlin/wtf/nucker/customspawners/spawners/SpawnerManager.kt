@@ -2,13 +2,17 @@ package wtf.nucker.customspawners.spawners
 
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.config.ConfigManager
-import wtf.nucker.customspawners.config.SpawnerConfig
+import wtf.nucker.customspawners.data.storage.DataStorage
 
-class SpawnerManager(private val plugin: CustomSpawners) {
+class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage) {
 
 	private val spawnersConfig = ConfigManager.retrieveLoaderYaml("spawners.yml").load()
-//	private val spawners: Map<String, CustomSpawner> = spawnersConfig.childrenList()
-//		.map { it.key().toString() to it.get(SpawnerConfig::class.java)!! }
-//		.associate { it.first to CustomSpawner(it.first, it.second, plugin) }
+	private val spawners: Map<String, Spawner>
+
+	init {
+		storage.getAllSpawnerData().forEach { (id, data) ->
+
+		}
+	}
 
 }
