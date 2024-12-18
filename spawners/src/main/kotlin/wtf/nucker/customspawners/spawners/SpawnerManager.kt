@@ -18,7 +18,7 @@ import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 
-class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, private val config: SettingsConfig) : Listener {
+class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, config: SettingsConfig) : Listener {
 
 	companion object {
 		private val SPAWNER_NAMESPACE = NamespacedKey("customspawners", "spawner")
