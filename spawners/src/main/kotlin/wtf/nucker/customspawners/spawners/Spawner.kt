@@ -1,7 +1,13 @@
 package wtf.nucker.customspawners.spawners
 
+import org.bukkit.Material
 import org.bukkit.block.Block
+import org.bukkit.entity.EntityType
+import org.bukkit.inventory.ItemStack
 import wtf.nucker.customspawners.config.SpawnerConfig
+import wtf.nucker.customspawners.util.Area3D
+import wtf.nucker.customspawners.util.CuboidArea
+import wtf.nucker.customspawners.util.SphericalArea
 import wtf.nucker.customspawners.util.WeightedRandomPicker
 import kotlin.time.Duration.Companion.seconds
 
@@ -25,6 +31,7 @@ class Spawner(private val id: String, private val settings: SpawnerConfig, priva
 	}
 
 	internal fun trigger() {
+		lastTrigger = System.currentTimeMillis()
 		val groups: MutableMap<String, MutableList<SpawnerConfig.SpawnConfig>> = mutableMapOf()
 
 		for (spawn in settings.spawns) {
@@ -51,10 +58,22 @@ class Spawner(private val id: String, private val settings: SpawnerConfig, priva
 				runSpawn(it)
 			}
 		}
-		lastTrigger = System.currentTimeMillis()
 	}
 
 	private fun runSpawn(spawn: SpawnerConfig.SpawnConfig) {
-		println("Spawning " + spawn.id)
+		val spawnAreaSettings = settings.spawnArea
+
+		val spawnArea: Area3D = if(spawnAreaSettings.type == SpawnerConfig.SpawnAreaType.SQUARE) {
+			CuboidArea.createCuboidFromCenter(block.location, spawnAreaSettings.blocksAround, spawnAreaSettings.blocksAbove, spawnAreaSettings.blocksAround)
+		} else {
+			SphericalArea(block.location, spawnAreaSettings.blocksAround)
+		}
+		val location = spawnArea.generateRandomLocation()
+
+		if(spawn.type == SpawnerConfig.SpawnEntityType.MOB) {
+			location.world.spawnEntity(location, EntityType.valueOf(spawn.id))
+		} else {
+			location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
+		}
 	}
 }

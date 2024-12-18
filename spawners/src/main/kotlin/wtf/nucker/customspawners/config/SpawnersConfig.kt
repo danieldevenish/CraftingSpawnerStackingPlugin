@@ -9,7 +9,7 @@ import org.spongepowered.configurate.objectmapping.meta.Comment
 
 @ConfigSerializable
 data class SpawnerConfig(
-	val spawnLocations: SpawnLocation = SpawnLocation(),
+	val spawnArea: SpawnAreaConfig = SpawnAreaConfig(),
 	val spawnRate: Long = 30 * 5,
 	val spawnQuantity: Int = 1,
 	val maxMobs: Int = 20,
@@ -23,15 +23,15 @@ data class SpawnerConfig(
 //	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD)
 ) {
 	@ConfigSerializable
-	data class SpawnLocation(
-		val type: String = "square", // TODO: Use enum
+	data class SpawnAreaConfig(
+		val type: SpawnAreaType = SpawnAreaType.SQUARE,
 		val blocksAbove: Int = 10,
 		val blocksAround: Int = 10,
 	)
 
 	@ConfigSerializable
 	data class SpawnConfig(
-		val type: String = "MOB", // TODO: Use enum
+		val type: SpawnEntityType = SpawnEntityType.MOB,
 		val id: String = EntityType.CREEPER.name,
 		val chance: Double = 1.0,
 		val group: String = ""
@@ -45,4 +45,14 @@ data class SpawnerConfig(
 		val biomeType: List<String> = emptyList(), // TODO: Use biome enum,
 		val worlds: List<String> = emptyList(),
 	)
+
+	enum class SpawnAreaType {
+		SQUARE,
+		CIRCLE
+	}
+
+	enum class SpawnEntityType {
+		ITEM,
+		MOB
+	}
 }
