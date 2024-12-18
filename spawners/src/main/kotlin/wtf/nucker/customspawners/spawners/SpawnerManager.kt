@@ -37,22 +37,21 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		.toMutableList()
 
 	init {
+		// Template config
 		if(spawnersConfig.empty()) {
-			spawnersConfig.node("test").set(SpawnerConfig(spawns = listOf(SpawnerConfig.SpawnConfig())))
+			spawnersConfig.node("example").set(SpawnerConfig(spawns = listOf(SpawnerConfig.SpawnConfig())))
 			spawnersConfigLoader.save(spawnersConfig)
 		}
 
-		Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, Runnable {
-			spawners.forEach { spawner ->
-				if(spawner.checkTrigger()) {
-					Bukkit.getScheduler().runTask(plugin, Runnable {
-						spawner.trigger()
-					})
-				}
-			}
-		}, 0L, config.taskFrequency)
-
 		Bukkit.getServer().pluginManager.registerEvents(this, plugin)
+
+		Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, Runnable {
+			val spawnersToTrigger = spawners
+				.filter { it.checkTrigger() }
+			Bukkit.getScheduler().runTask(plugin, Runnable {
+				spawnersToTrigger.forEach { it.trigger() }
+			})
+		}, 0L, config.taskFrequency)
 	}
 
 	fun generateSpawnerItem(name: String): ItemStack? {
@@ -69,17 +68,17 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	fun blockPlaceEvent(event: BlockPlaceEvent) {
 		val item = event.itemInHand
 		if(!item.hasItemMeta()) return
-		if(item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) {
-			val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
+		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
 
-			val config = spawnersConfig.node(type).get(SpawnerConfig::class.java)!!
-			val data = SpawnerData(event.block.location, type)
+		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
 
-			val block = event.block
-			block.setMetadata("spawner-$type", FixedMetadataValue(plugin, true))
+		val config = spawnersConfig.node(type).get(SpawnerConfig::class.java)!!
+		val data = SpawnerData(event.block.location, type)
 
-			storage.addSpawnerData(data)
-			spawners.add(Spawner(type, config, event.block))
-		}
+		val block = event.block
+		block.setMetadata("spawner-$type", FixedMetadataValue(plugin, true))
+
+		storage.addSpawnerData(data)
+		spawners.add(Spawner(type, config, event.block))
 	}
 }
