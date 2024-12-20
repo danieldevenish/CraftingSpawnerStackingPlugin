@@ -64,6 +64,10 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		return item
 	}
 
+	fun reloadConfigs() {
+		spawnersConfigLoader.save(spawnersConfig)
+	}
+
 	@EventHandler
 	fun blockPlaceEvent(event: BlockPlaceEvent) {
 		val item = event.itemInHand

@@ -12,8 +12,11 @@ import java.util.*
 class YamlStorage : DataStorage {
 
 	private val loader: YamlConfigurationLoader = ConfigManager.retrieveLoaderYaml("data.yml")
-	private val file: CommentedConfigurationNode = loader.load()
+	private var file: CommentedConfigurationNode = loader.load()
 
+	fun reload() {
+		loader.save(file)
+	}
 
 	override fun retrievePlayerData(uuid: UUID): PlayerData {
 		val section = file.node("player.$uuid")

@@ -5,6 +5,7 @@ import revxrsal.commands.bukkit.BukkitCommandHandler
 import revxrsal.commands.bukkit.brigadier
 import wtf.nucker.customspawners.command.EctoplasmCommand
 import wtf.nucker.customspawners.command.GenerateSpawnerCommand
+import wtf.nucker.customspawners.command.ReloadCommand
 import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
@@ -38,7 +39,8 @@ class CustomSpawners : JavaPlugin() {
 
 		commandManager.register(
 			EctoplasmCommand(storage),
-			GenerateSpawnerCommand(spawnerManager)
+			GenerateSpawnerCommand(spawnerManager),
+			ReloadCommand(this)
 		)
 
 		commandManager.enableAdventure()
@@ -50,5 +52,9 @@ class CustomSpawners : JavaPlugin() {
 
 	fun reloadConfigs() {
 		ConfigManager.reloadConfig("config.yml", config)
+		if(storage is YamlStorage) {
+			(storage as YamlStorage).reload()
+		}
+		spawnerManager.reloadConfigs()
 	}
 }
