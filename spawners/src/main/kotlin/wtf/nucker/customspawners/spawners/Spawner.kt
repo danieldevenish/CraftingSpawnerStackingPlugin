@@ -1,5 +1,6 @@
 package wtf.nucker.customspawners.spawners
 
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.block.Block
 import org.bukkit.entity.EntityType
@@ -15,6 +16,12 @@ class Spawner(private val id: String, private val settings: SpawnerConfig, priva
 
 	private var lastTrigger: Long = -1
 
+	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
+		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
+	} else {
+		SphericalArea(block.location, settings.spawnArea.blocksAround)
+	}
+
 	init {
 		trigger()
 	}
@@ -25,50 +32,62 @@ class Spawner(private val id: String, private val settings: SpawnerConfig, priva
 				// TODO: break block
 				return false
 			}
+
+//			if(block.world.getNearbyEntities(area.toBoundingBox()).count() >= settings.maxMobs) return false
+			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
+			if(mobs.count() >= settings.maxMobs) return false
+			val blocks = area.collateBlocks()
+
+			if(blocks.none { it.type in settings.conditions.mustIncludeBlocks } && settings.conditions.mustIncludeBlocks.isNotEmpty()) return false
+
+			if(blocks.any { it.type in settings.conditions.mustExcludeBlocks }) return false
+
+//			settings.conditions.yRanges
+//				.forEach { if(!ScriptUtil.evaluateBoundCondition(it, block.y)) return@checkTrigger false }
+			// TODO
+
+			if(block.biome.key.namespace !in settings.conditions.biomeType && settings.conditions.biomeType.isNotEmpty()) return false
+			if(block.world.name !in settings.conditions.worlds && settings.conditions.worlds.isNotEmpty()) return false
+
 			return true
 		}
 		return false
 	}
 
 	internal fun trigger() {
-		lastTrigger = System.currentTimeMillis()
-		val groups: MutableMap<String, MutableList<SpawnerConfig.SpawnConfig>> = mutableMapOf()
+		for (i in 1..settings.spawnQuantity) {
+			lastTrigger = System.currentTimeMillis()
+			val groups: MutableMap<String, MutableList<SpawnerConfig.SpawnConfig>> = mutableMapOf()
 
-		for (spawn in settings.spawns) {
-			if(spawn.group == "") continue
-			if(groups.containsKey(spawn.group)) {
-				groups[spawn.group] = groups[spawn.group]!!.also { it.add(spawn) }
-			} else {
-				groups[spawn.group] = mutableListOf(spawn)
+			for (spawn in settings.spawns) {
+				if(spawn.group == "") continue
+				if(groups.containsKey(spawn.group)) {
+					groups[spawn.group] = groups[spawn.group]!!.also { it.add(spawn) }
+				} else {
+					groups[spawn.group] = mutableListOf(spawn)
+				}
 			}
-		}
 
-		if(groups.isEmpty()) {
-			val weightedList: Map<SpawnerConfig.SpawnConfig, Double> = settings.spawns
-				.associateWith { it.chance }
-			val spawn = WeightedRandomPicker.pickRandom(weightedList)
-			runSpawn(spawn)
-		} else {
-			val weightedGroups: Map<String, Double> = groups
-				.map { it.key to it.value.first().chance }
-				.toMap()
-			val spawn = WeightedRandomPicker.pickRandom(weightedGroups)
+			if(groups.isEmpty()) {
+				val weightedList: Map<SpawnerConfig.SpawnConfig, Double> = settings.spawns
+					.associateWith { it.chance }
+				val spawn = WeightedRandomPicker.pickRandom(weightedList)
+				runSpawn(spawn)
+			} else {
+				val weightedGroups: Map<String, Double> = groups
+					.map { it.key to it.value.first().chance }
+					.toMap()
+				val spawn = WeightedRandomPicker.pickRandom(weightedGroups)
 
-			groups[spawn]!!.forEach {
-				runSpawn(it)
+				groups[spawn]!!.forEach {
+					runSpawn(it)
+				}
 			}
 		}
 	}
 
 	private fun runSpawn(spawn: SpawnerConfig.SpawnConfig) {
-		val spawnAreaSettings = settings.spawnArea
-
-		val spawnArea: Area3D = if(spawnAreaSettings.type == SpawnerConfig.SpawnAreaType.SQUARE) {
-			CuboidArea.createCuboidFromCenter(block.location, spawnAreaSettings.blocksAround, spawnAreaSettings.blocksAbove, spawnAreaSettings.blocksAround)
-		} else {
-			SphericalArea(block.location, spawnAreaSettings.blocksAround)
-		}
-		val location = spawnArea.generateRandomLocation()
+		val location = area.generateRandomLocation()
 
 		if(spawn.type == SpawnerConfig.SpawnEntityType.MOB) {
 			location.world.spawnEntity(location, EntityType.valueOf(spawn.id))

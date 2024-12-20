@@ -48,10 +48,10 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, Runnable {
 			val spawnersToTrigger = spawners
 				.filter { it.checkTrigger() }
-			Bukkit.getScheduler().runTask(plugin, Runnable {
-				spawnersToTrigger.forEach { it.trigger() }
-			})
-		}, 0L, config.taskFrequency)
+			println(spawnersToTrigger.count())
+			val execution = Bukkit.getScheduler().callSyncMethod(plugin) { spawnersToTrigger.forEach { it.trigger() } }
+			execution.get()
+		}, 0L, config.taskFrequency * 20)
 	}
 
 	fun generateSpawnerItem(name: String): ItemStack? {

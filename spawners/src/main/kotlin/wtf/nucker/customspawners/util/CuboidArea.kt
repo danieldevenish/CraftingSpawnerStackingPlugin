@@ -1,7 +1,10 @@
 package wtf.nucker.customspawners.util
 
 import org.bukkit.Location
+import org.bukkit.block.Block
+import org.bukkit.util.BoundingBox
 import kotlin.random.Random
+
 
 data class CuboidArea(
 	private val location1: Location,
@@ -43,5 +46,23 @@ data class CuboidArea(
 
 	override operator fun contains(location: Location): Boolean {
 		return (location.x in minX..maxX && location.y in minY..maxY && location.z in minZ..maxZ)
+	}
+
+	override fun collateBlocks(): List<Block> {
+		val blocks = mutableListOf<Block>()
+
+		for (x in minX.toInt()..maxX.toInt()) {
+			for (y in minY.toInt()..maxY.toInt()) {
+				for (z in minZ.toInt()..maxZ.toInt()) {
+					blocks.add(location1.world.getBlockAt(x, y, z))
+				}
+			}
+		}
+
+		return blocks
+	}
+
+	override fun toBoundingBox(): BoundingBox {
+		return BoundingBox.of(location1, location2)
 	}
 }

@@ -47,4 +47,8 @@ class CustomSpawners : JavaPlugin() {
 		}
 		commandManager.registerBrigadier()
 	}
+
+	fun reloadConfigs() {
+		ConfigManager.reloadConfig("config.yml", config)
+	}
 }

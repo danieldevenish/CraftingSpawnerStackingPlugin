@@ -1,6 +1,8 @@
 package wtf.nucker.customspawners.util
 
 import org.bukkit.Location
+import org.bukkit.block.Block
+import org.bukkit.util.BoundingBox
 import kotlin.math.acos
 import kotlin.math.cbrt
 import kotlin.math.cos
@@ -29,5 +31,28 @@ data class SphericalArea(
 	override operator fun contains(location: Location): Boolean {
 		val distanceSquared = center.distanceSquared(location)
 		return distanceSquared <= radius * radius
+	}
+
+	override fun collateBlocks(): List<Block> {
+		val blocks = mutableListOf<Block>()
+		val world = center.world
+		val radiusSquared = radius * radius
+
+		for (x in (center.x - radius).toInt()..(center.x + radius).toInt()) {
+			for (y in (center.y - radius).toInt()..(center.y + radius).toInt()) {
+				for (z in (center.z - radius).toInt()..(center.z + radius).toInt()) {
+					val location = Location(world, x.toDouble(), y.toDouble(), z.toDouble())
+					if (center.distanceSquared(location) <= radiusSquared) {
+						blocks.add(world.getBlockAt(x, y, z))
+					}
+				}
+			}
+		}
+
+		return blocks
+	}
+
+	override fun toBoundingBox(): BoundingBox {
+		return BoundingBox.of(center, radius.toDouble(), radius.toDouble(), radius.toDouble())
 	}
 }
