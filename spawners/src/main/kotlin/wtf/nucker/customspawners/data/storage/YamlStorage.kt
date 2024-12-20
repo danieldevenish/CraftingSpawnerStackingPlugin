@@ -15,7 +15,7 @@ class YamlStorage : DataStorage {
 	private var file: CommentedConfigurationNode = loader.load()
 
 	fun reload() {
-		loader.save(file)
+		file = loader.load()
 	}
 
 	override fun retrievePlayerData(uuid: UUID): PlayerData {

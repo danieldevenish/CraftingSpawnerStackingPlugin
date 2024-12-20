@@ -25,7 +25,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	}
 
 	private val spawnersConfigLoader = ConfigManager.retrieveLoaderYaml("spawners.yml")
-	private val spawnersConfig = spawnersConfigLoader.load()
+	private var spawnersConfig = spawnersConfigLoader.load()
 	private val spawners: MutableList<Spawner> = storage.getSpawnerData()
 		.map {
 			Spawner(
@@ -65,7 +65,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	}
 
 	fun reloadConfigs() {
-		spawnersConfigLoader.save(spawnersConfig)
+		spawnersConfig = spawnersConfigLoader.load()
 	}
 
 	@EventHandler

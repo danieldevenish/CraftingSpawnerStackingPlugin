@@ -51,7 +51,7 @@ class CustomSpawners : JavaPlugin() {
 	}
 
 	fun reloadConfigs() {
-		ConfigManager.reloadConfig("config.yml", config)
+		config = ConfigManager.loadConfig("config.yml")
 		if(storage is YamlStorage) {
 			(storage as YamlStorage).reload()
 		}
