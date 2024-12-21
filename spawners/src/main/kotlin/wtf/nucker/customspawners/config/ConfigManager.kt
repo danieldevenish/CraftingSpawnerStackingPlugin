@@ -5,12 +5,17 @@ import org.spongepowered.configurate.ConfigurationNode
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
+import wtf.nucker.customspawners.config.adapter.ComponentAdapter
+import wtf.nucker.customspawners.config.adapter.LocationAdapter
+import wtf.nucker.customspawners.config.adapter.register
 import java.nio.file.Path
 
 object ConfigManager {
 	private const val FOLDER_NAME = "CustomSpawners"
 
 	private val serializers: TypeSerializerCollection = TypeSerializerCollection.builder()
+		.register(ComponentAdapter())
+		.register(LocationAdapter())
 		.build()
 
 	inline fun <reified T : Any> loadConfig(name: String): T {

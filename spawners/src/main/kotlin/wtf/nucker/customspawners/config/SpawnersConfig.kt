@@ -1,0 +1,58 @@
+package wtf.nucker.customspawners.config
+
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
+import org.bukkit.Material
+import org.bukkit.entity.EntityType
+import org.spongepowered.configurate.objectmapping.ConfigSerializable
+import org.spongepowered.configurate.objectmapping.meta.Comment
+
+@ConfigSerializable
+data class SpawnerConfig(
+	val spawnArea: SpawnAreaConfig = SpawnAreaConfig(),
+	val spawnRate: Long = 30 * 5,
+	val spawnQuantity: Int = 1,
+	val maxMobs: Int = 20,
+	val stackable: Boolean = true,
+	val spawns: List<SpawnConfig> = emptyList(),
+	val groupChances: Map<String, Double> = mapOf("group1" to 0.5),
+	@Comment("Leave lists empty for no condition checks")
+	val conditions: SpawnConditions = SpawnConditions(),
+	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
+//	val paperItem: ItemStack = ItemStack(Material.PAPER),
+//	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD)
+) {
+	@ConfigSerializable
+	data class SpawnAreaConfig(
+		val type: SpawnAreaType = SpawnAreaType.SQUARE,
+		val blocksAbove: Int = 10,
+		val blocksAround: Int = 10,
+	)
+
+	@ConfigSerializable
+	data class SpawnConfig(
+		val type: SpawnEntityType = SpawnEntityType.MOB,
+		val id: String = EntityType.CREEPER.name,
+		val chance: Double = 1.0,
+		val group: String = ""
+	)
+
+	@ConfigSerializable
+	data class SpawnConditions(
+		val mustIncludeBlocks: List<Material> = emptyList(),
+		val mustExcludeBlocks: List<Material> = emptyList(),
+		val yRanges: List<String> = listOf("0<y<100"),
+		val biomeType: List<String> = emptyList(), // TODO: Use biome enum,
+		val worlds: List<String> = emptyList(),
+	)
+
+	enum class SpawnAreaType {
+		SQUARE,
+		CIRCLE
+	}
+
+	enum class SpawnEntityType {
+		ITEM,
+		MOB
+	}
+}

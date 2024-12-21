@@ -4,15 +4,21 @@ import org.bukkit.plugin.java.JavaPlugin
 import revxrsal.commands.bukkit.BukkitCommandHandler
 import revxrsal.commands.bukkit.brigadier
 import wtf.nucker.customspawners.command.EctoplasmCommand
+import wtf.nucker.customspawners.command.GenerateSpawnerCommand
+import wtf.nucker.customspawners.command.ReloadCommand
 import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.data.storage.YamlStorage
+import wtf.nucker.customspawners.spawners.SpawnerManager
 
 class CustomSpawners : JavaPlugin() {
 
 	private lateinit var config: SettingsConfig
 	private lateinit var storage: DataStorage
+
+	private lateinit var spawnerManager: SpawnerManager
+
 	private lateinit var commandManager: BukkitCommandHandler
 
 	override fun onEnable() {
@@ -23,6 +29,8 @@ class CustomSpawners : JavaPlugin() {
 			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
 		}
 
+		spawnerManager = SpawnerManager(this, storage, config)
+
 		commands()
 	}
 
@@ -31,6 +39,8 @@ class CustomSpawners : JavaPlugin() {
 
 		commandManager.register(
 			EctoplasmCommand(storage),
+			GenerateSpawnerCommand(spawnerManager),
+			ReloadCommand(this)
 		)
 
 		commandManager.enableAdventure()
@@ -38,5 +48,13 @@ class CustomSpawners : JavaPlugin() {
 			register()
 		}
 		commandManager.registerBrigadier()
+	}
+
+	fun reloadConfigs() {
+		config = ConfigManager.loadConfig("config.yml")
+		if(storage is YamlStorage) {
+			(storage as YamlStorage).reload()
+		}
+		spawnerManager.reloadConfigs()
 	}
 }
