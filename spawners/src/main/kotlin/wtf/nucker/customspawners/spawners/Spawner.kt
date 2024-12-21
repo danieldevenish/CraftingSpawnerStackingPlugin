@@ -37,9 +37,54 @@ class Spawner(private val id: String, private val settings: SpawnerConfig, val b
 
 			if(blocks.any { it.type in settings.conditions.mustExcludeBlocks }) return false
 
-//			settings.conditions.yRanges
-//				.forEach { if(!ScriptUtil.evaluateBoundCondition(it, block.y)) return@checkTrigger false }
-			// TODO
+			settings.conditions.yRanges
+				.map { it.replace(" ", "") }
+				.map { it.split("y") }
+				.forEach {
+					val y = block.y
+					val left = it[0]
+					val right = it[1]
+
+					val leftResult = if(left.takeLast(1) == "=") {
+						val number = left.take(left.count() - 2).toInt()
+						when(left.takeLast(2)) {
+							"<=" -> number <= y
+							">=" -> number >= y
+							else -> true
+						}
+					} else {
+						val number = left.take(left.count() - 1).toInt()
+						println("left")
+						println(number)
+						println(left.takeLast(1))
+						when(left.takeLast(1)) {
+							"<" -> number < y
+							">" -> number > y
+							else -> true
+						}
+					}
+
+					val rightResult = if(right[1] == '=') {
+						val number = right.takeLast(right.count() - 2).toInt()
+						when(right.take(2)) {
+							"<=" -> number <= y
+							">=" -> number >= y
+							else -> true
+						}
+					} else {
+						val number = right.takeLast(right.count() - 1).toInt()
+						println("right")
+						println(number)
+						println(right.take(1))
+						when(right.take(1)) {
+							"<" -> y < number
+							">" -> y > number
+							else -> true
+						}
+					}
+
+					if(!(leftResult && rightResult)) return@checkTrigger false
+				}
 
 			if(block.biome.key.namespace !in settings.conditions.biomeType && settings.conditions.biomeType.isNotEmpty()) return false
 			if(block.world.name !in settings.conditions.worlds && settings.conditions.worlds.isNotEmpty()) return false
