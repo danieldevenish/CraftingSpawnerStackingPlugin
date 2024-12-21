@@ -91,32 +91,50 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 	internal fun trigger() {
 		for (i in 1..settings.spawnQuantity) {
 			lastTrigger = System.currentTimeMillis()
-			val groups: MutableMap<String, MutableList<SpawnerConfig.SpawnConfig>> = mutableMapOf()
 
-			for (spawn in settings.spawns) {
-				if(spawn.group == "") continue
-				if(groups.containsKey(spawn.group)) {
-					groups[spawn.group] = groups[spawn.group]!!.also { it.add(spawn) }
-				} else {
-					groups[spawn.group] = mutableListOf(spawn)
+			val spawns: MutableMap<Double, List<SpawnerConfig.SpawnConfig>> = mutableMapOf()
+
+			settings.spawns.forEach {
+				if(it.group == "") {
+					spawns[it.chance] = listOf(it)
 				}
 			}
 
-			if(groups.isEmpty()) {
-				val weightedList: Map<SpawnerConfig.SpawnConfig, Double> = settings.spawns
-					.associateWith { it.chance }
-				val spawn = WeightedRandomPicker.pickRandom(weightedList)
-				runSpawn(spawn)
-			} else {
-				val weightedGroups: Map<String, Double> = groups
-					.map { it.key to it.value.first().chance }
-					.toMap()
-				val spawn = WeightedRandomPicker.pickRandom(weightedGroups)
-
-				groups[spawn]!!.forEach {
-					runSpawn(it)
-				}
+			settings.groupChances.forEach { (id, chance) ->
+				val subSpawns = settings.spawns.filter { it.group == id }
+				spawns[chance] = subSpawns
 			}
+
+			val toSpawn = WeightedRandomPicker.pickRandom(spawns.map { it.value to it.key }.toMap())
+			toSpawn.forEach { runSpawn(it) }
+
+//			val spawns: MutableMap<String, MutableList<SpawnerConfig.SpawnConfig>> = mutableMapOf()
+//
+//			for (spawn in settings.spawns) {
+//				if(spawn.group == "") continue
+//				if(spawns.containsKey(spawn.group)) {
+//					spawns[spawn.group] = spawns[spawn.group]!!.also { it.add(spawn) }
+//				} else {
+//					spawns[spawn.group] = mutableListOf(spawn)
+//				}
+//			}
+//
+//			settings.spawns.filter { it.group == "" }
+//
+//			if(spawns.isEmpty()) {
+//				val weightedList: Map<SpawnerConfig.SpawnConfig, Double> = settings.spawns
+//					.associateWith { it.chance }
+//
+//			} else {
+//				val weightedGroups: Map<String, Double> = spawns
+//					.map { it.key to it.value.first().chance }
+//					.toMap()
+//				val spawn = WeightedRandomPicker.pickRandom(weightedGroups)
+//
+//				spawns[spawn]!!.forEach {
+//					runSpawn(it)
+//				}
+//			}
 		}
 	}
 
