@@ -11,11 +11,11 @@ import org.spongepowered.configurate.objectmapping.meta.Comment
 @ConfigSerializable
 data class SpawnerConfig(
 	val spawnArea: SpawnAreaConfig = SpawnAreaConfig(),
-	val spawnRate: Long = 30 * 5,
+	val spawnRate: Long = 15,
 	val spawnQuantity: Int = 1,
-	val maxMobs: Int = 20,
+	val maxMobs: Int = 10,
 	val stackable: Boolean = true,
-	val spawns: List<SpawnConfig> = emptyList(),
+	val spawns: List<SpawnConfig> = listOf(SpawnConfig(id = EntityType.COW.name), SpawnConfig(type = SpawnEntityType.ITEM, id = Material.DIAMOND.name, group = "group1")),
 	val groupChances: Map<String, Double> = mapOf("group1" to 0.5),
 	@Comment("Leave lists empty for no condition checks")
 	val conditions: SpawnConditions = SpawnConditions(),
