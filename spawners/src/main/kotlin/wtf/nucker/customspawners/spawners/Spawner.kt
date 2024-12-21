@@ -12,7 +12,8 @@ import wtf.nucker.customspawners.util.SphericalArea
 import wtf.nucker.customspawners.util.WeightedRandomPicker
 import kotlin.time.Duration.Companion.seconds
 
-class Spawner(private val id: String, private val settings: SpawnerConfig, val block: Block) {
+class Spawner(val id: String, internal var settings: SpawnerConfig, val block: Block) {
+
 
 	private var lastTrigger: Long = -1
 

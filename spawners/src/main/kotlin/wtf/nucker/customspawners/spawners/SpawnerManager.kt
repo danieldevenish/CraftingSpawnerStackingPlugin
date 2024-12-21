@@ -65,6 +65,9 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	fun reloadConfigs() {
 		spawnersConfig = spawnersConfigLoader.load()
+		spawners.forEach {
+			it.settings = spawnersConfig.node(it.id).get(SpawnerConfig::class.java)!!
+		}
 	}
 
 	@EventHandler
