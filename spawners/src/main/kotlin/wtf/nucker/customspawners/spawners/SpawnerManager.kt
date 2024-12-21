@@ -38,7 +38,8 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	init {
 		// Template config
-		if(spawnersConfig.empty()) {
+		spawnersConfigLoader.save(spawnersConfig)
+		if(spawnersConfig.empty() || spawnersConfig.raw() == null) {
 			spawnersConfig.node("example").set(SpawnerConfig(spawns = listOf(SpawnerConfig.SpawnConfig())))
 			spawnersConfigLoader.save(spawnersConfig)
 		}
