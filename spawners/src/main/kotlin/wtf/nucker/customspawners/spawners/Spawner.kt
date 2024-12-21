@@ -12,7 +12,7 @@ import wtf.nucker.customspawners.util.SphericalArea
 import wtf.nucker.customspawners.util.WeightedRandomPicker
 import kotlin.time.Duration.Companion.seconds
 
-class Spawner(private val id: String, private val settings: SpawnerConfig, private val block: Block) {
+class Spawner(private val id: String, private val settings: SpawnerConfig, val block: Block) {
 
 	private var lastTrigger: Long = -1
 
@@ -28,12 +28,7 @@ class Spawner(private val id: String, private val settings: SpawnerConfig, priva
 
 	internal fun checkTrigger(): Boolean {
 		if(System.currentTimeMillis() - lastTrigger >= settings.spawnRate.seconds.inWholeMilliseconds) {
-			if(!block.hasMetadata("spawner-$id")) {
-				// TODO: break block
-				return false
-			}
 
-//			if(block.world.getNearbyEntities(area.toBoundingBox()).count() >= settings.maxMobs) return false
 			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
 			if(mobs.count() >= settings.maxMobs) return false
 			val blocks = area.collateBlocks()

@@ -7,9 +7,9 @@ import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
+import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.inventory.ItemStack
-import org.bukkit.metadata.FixedMetadataValue
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.config.ConfigManager
@@ -21,7 +21,7 @@ import wtf.nucker.customspawners.data.storage.DataStorage
 class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, config: SettingsConfig) : Listener {
 
 	companion object {
-		private val SPAWNER_NAMESPACE = NamespacedKey("customspawners", "spawner")
+		val SPAWNER_NAMESPACE = NamespacedKey("customspawners", "spawner")
 	}
 
 	private val spawnersConfigLoader = ConfigManager.retrieveLoaderYaml("spawners.yml")
@@ -79,10 +79,17 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		val config = spawnersConfig.node(type).get(SpawnerConfig::class.java)!!
 		val data = SpawnerData(event.block.location, type)
 
-		val block = event.block
-		block.setMetadata("spawner-$type", FixedMetadataValue(plugin, true))
-
 		storage.addSpawnerData(data)
 		spawners.add(Spawner(type, config, event.block))
+	}
+
+	@EventHandler
+	fun blockBreakEvent(event: BlockBreakEvent) {
+		spawners
+			.toList() // copy list
+			.filter { it.block.location == event.block.location }
+			.forEach {
+				spawners.remove(it)
+			}
 	}
 }
