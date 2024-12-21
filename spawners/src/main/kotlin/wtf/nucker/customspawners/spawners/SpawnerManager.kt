@@ -5,10 +5,12 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
+import org.bukkit.block.CreatureSpawner
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
+import org.bukkit.event.entity.SpawnerSpawnEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.CustomSpawners
@@ -55,10 +57,10 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	}
 
 	fun generateSpawnerItem(name: String): ItemStack? {
-		val spawner = spawnersConfig.node(name).get(SpawnerConfig::class.java) ?: return null
-		val item = ItemStack(Material.STONE_BRICKS)
+		if(spawnersConfig.node(name).isNull) return null
+		val item = ItemStack(Material.SPAWNER)
 		item.editMeta {
-			it.itemName(Component.text(name, NamedTextColor.DARK_PURPLE))
+			it.itemName(Component.text(name, NamedTextColor.LIGHT_PURPLE))
 			it.persistentDataContainer.set(SPAWNER_NAMESPACE, PersistentDataType.STRING, name)
 		}
 		return item
@@ -78,10 +80,13 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
 
 		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
-
 		val config = spawnersConfig.node(type).get(SpawnerConfig::class.java)!!
-		val data = SpawnerData(event.block.location, type)
 
+		val spawnerState = event.block.state as? CreatureSpawner ?: return
+		spawnerState.setSpawnedItem(config.headItem)
+		spawnerState.update()
+
+		val data = SpawnerData(event.block.location, type)
 		storage.addSpawnerData(data)
 		spawners.add(Spawner(type, config, event.block))
 	}
@@ -94,5 +99,11 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 			.forEach {
 				spawners.remove(it)
 			}
+	}
+
+	@EventHandler
+	fun spawnerSpawnEvent(event: SpawnerSpawnEvent) {
+		if(spawners.none { it.block.location == event.spawner?.location }) return
+		event.isCancelled = true
 	}
 }
