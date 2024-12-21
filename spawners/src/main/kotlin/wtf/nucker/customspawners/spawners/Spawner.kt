@@ -32,10 +32,9 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 
 			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
 			if(mobs.count() >= settings.maxMobs) return false
+
 			val blocks = area.collateBlocks()
-
 			if(blocks.none { it.type in settings.conditions.mustIncludeBlocks } && settings.conditions.mustIncludeBlocks.isNotEmpty()) return false
-
 			if(blocks.any { it.type in settings.conditions.mustExcludeBlocks }) return false
 
 			settings.conditions.yRanges
@@ -55,9 +54,6 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 						}
 					} else {
 						val number = left.take(left.count() - 1).toInt()
-						println("left")
-						println(number)
-						println(left.takeLast(1))
 						when(left.takeLast(1)) {
 							"<" -> number < y
 							">" -> number > y
@@ -68,15 +64,12 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 					val rightResult = if(right[1] == '=') {
 						val number = right.takeLast(right.count() - 2).toInt()
 						when(right.take(2)) {
-							"<=" -> number <= y
-							">=" -> number >= y
+							"<=" -> y <= number
+							">=" -> y >= number
 							else -> true
 						}
 					} else {
 						val number = right.takeLast(right.count() - 1).toInt()
-						println("right")
-						println(number)
-						println(right.take(1))
 						when(right.take(1)) {
 							"<" -> y < number
 							">" -> y > number
