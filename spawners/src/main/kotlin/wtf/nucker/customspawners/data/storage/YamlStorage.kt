@@ -11,7 +11,7 @@ import java.util.*
 
 class YamlStorage : DataStorage {
 
-	private val loader: YamlConfigurationLoader = ConfigManager.retrieveLoaderYaml("data.yml")
+	private val loader: YamlConfigurationLoader = ConfigManager.retrieveLoaderYaml("data.yml", )
 	private var file: CommentedConfigurationNode = loader.load()
 
 	fun reload() {

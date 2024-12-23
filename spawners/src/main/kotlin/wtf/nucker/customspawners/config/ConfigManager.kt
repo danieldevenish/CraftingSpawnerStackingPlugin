@@ -10,9 +10,10 @@ import wtf.nucker.customspawners.config.adapter.ItemStackAdapter
 import wtf.nucker.customspawners.config.adapter.LocationAdapter
 import wtf.nucker.customspawners.config.adapter.register
 import java.nio.file.Path
+import kotlin.io.path.absolutePathString
 
 object ConfigManager {
-	private const val FOLDER_NAME = "CustomSpawners"
+	const val FOLDER_NAME = "CustomSpawners"
 
 	private val serializers: TypeSerializerCollection = TypeSerializerCollection.builder()
 		.register(ComponentAdapter())
@@ -20,17 +21,17 @@ object ConfigManager {
 		.register(ItemStackAdapter())
 		.build()
 
-	inline fun <reified T : Any> loadConfig(name: String): T {
-		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name)
+	inline fun <reified T : Any> loadConfig(name: String, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)): T {
+		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
 
 		val node = loader.load()
 		val config = node.get(T::class.java)!!
-		reloadConfig(name, config)
+		reloadConfig(name, config, customPath)
 		return config
 	}
 
-	fun <T : Any> reloadConfig(name: String, configClass: T) {
-		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name)
+	fun <T : Any> reloadConfig(name: String, configClass: T, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)) {
+		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
 
 		val node: ConfigurationNode = loader.load()
 
@@ -38,8 +39,8 @@ object ConfigManager {
 		loader.save(node)
 	}
 
-	fun retrieveLoaderYaml(name: String): YamlConfigurationLoader = YamlConfigurationLoader.builder()
-		.path(Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME, name))
+	fun retrieveLoaderYaml(name: String, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)): YamlConfigurationLoader = YamlConfigurationLoader.builder()
+		.path(Path.of(customPath.absolutePathString(), name))
 		.defaultOptions {
 			it.shouldCopyDefaults(true)
 			it.serializers { builder ->
