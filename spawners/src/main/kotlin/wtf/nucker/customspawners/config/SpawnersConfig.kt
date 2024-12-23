@@ -21,7 +21,8 @@ data class SpawnerConfig(
 	val conditions: SpawnConditions = SpawnConditions(),
 	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
 	val paperItem: ItemStack = ItemStack(Material.PAPER),
-	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD)
+	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD),
+	val infusionSettings: InfusionSettings? = InfusionSettings(),
 ) {
 	@ConfigSerializable
 	data class SpawnAreaConfig(
@@ -45,6 +46,13 @@ data class SpawnerConfig(
 		val yRanges: List<String> = listOf("0<y<100"),
 		val biomeType: List<String> = emptyList(), // TODO: Use biome enum,
 		val worlds: List<String> = emptyList(),
+	)
+
+	@ConfigSerializable
+	data class InfusionSettings(
+		val infusionItem: ItemStack = ItemStack(Material.GOLD_INGOT)
+			.also { item -> item.editMeta { it.itemName(Component.text("Uninfused Spawner", NamedTextColor.LIGHT_PURPLE)) } },
+		val infusionCost: Int = 20,
 	)
 
 	enum class SpawnAreaType {
