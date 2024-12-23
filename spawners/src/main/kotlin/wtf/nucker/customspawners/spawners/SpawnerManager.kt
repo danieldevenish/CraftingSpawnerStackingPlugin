@@ -14,9 +14,7 @@ import org.bukkit.event.entity.SpawnerSpawnEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.CustomSpawners
-import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.SettingsConfig
-import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 
@@ -26,26 +24,19 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		val SPAWNER_NAMESPACE = NamespacedKey("customspawners", "spawner")
 	}
 
-	private val spawnersConfigLoader = ConfigManager.retrieveLoaderYaml("spawners.yml")
-	private var spawnersConfig = spawnersConfigLoader.load()
+	private val spawnerConfigsManager: SpawnerConfigsManager = SpawnerConfigsManager()
+	private var configs = spawnerConfigsManager.loadConfigs()
 	private val spawners: MutableList<Spawner> = storage.getSpawnerData()
 		.map {
 			Spawner(
 				it.type,
-				spawnersConfig.node(it.type).get(SpawnerConfig::class.java)!!,
+				configs[it.type]!!,
 				it.location.block
 			)
 		}
 		.toMutableList()
 
 	init {
-		// Template config
-		spawnersConfigLoader.save(spawnersConfig)
-		if(spawnersConfig.empty() || spawnersConfig.raw() == null) {
-			spawnersConfig.node("example").set(SpawnerConfig(spawns = listOf(SpawnerConfig.SpawnConfig())))
-			spawnersConfigLoader.save(spawnersConfig)
-		}
-
 		Bukkit.getServer().pluginManager.registerEvents(this, plugin)
 
 		Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, Runnable {
@@ -57,7 +48,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	}
 
 	fun generateSpawnerItem(name: String): ItemStack? {
-		if(spawnersConfig.node(name).isNull) return null
+		if(configs[name] == null) return null
 		val item = ItemStack(Material.SPAWNER)
 		item.editMeta {
 			it.itemName(Component.text(name, NamedTextColor.LIGHT_PURPLE))
@@ -67,9 +58,9 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	}
 
 	fun reloadConfigs() {
-		spawnersConfig = spawnersConfigLoader.load()
+		configs = spawnerConfigsManager.loadConfigs()
 		spawners.forEach {
-			it.settings = spawnersConfig.node(it.id).get(SpawnerConfig::class.java)!!
+			it.settings = configs[it.id]!!
 		}
 	}
 
@@ -80,7 +71,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
 
 		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
-		val config = spawnersConfig.node(type).get(SpawnerConfig::class.java)!!
+		val config = configs[type]!!
 
 		val spawnerState = event.block.state as? CreatureSpawner ?: return
 		spawnerState.setSpawnedItem(config.headItem)
