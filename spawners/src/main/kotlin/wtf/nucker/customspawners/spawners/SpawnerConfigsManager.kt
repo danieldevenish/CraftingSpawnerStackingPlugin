@@ -25,7 +25,7 @@ class SpawnerConfigsManager() {
 				.entries
 				.filter { it.isAlive }
 				.forEach {
-					val item = ItemStack(Material.PLAYER_HEAD) // TODO: Accurate mob item
+					val item = ItemStack(Material.PLAYER_HEAD)
 					val config = SpawnerConfig(
 						SpawnerConfig.SpawnAreaConfig(blocksAbove = 3, blocksAround = 9),
 						maxMobs = 0,

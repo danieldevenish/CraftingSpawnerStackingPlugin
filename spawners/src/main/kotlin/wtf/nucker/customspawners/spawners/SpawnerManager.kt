@@ -6,6 +6,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.block.CreatureSpawner
+import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.block.BlockBreakEvent
@@ -74,7 +75,12 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		val config = configs[type]!!
 
 		val spawnerState = event.block.state as? CreatureSpawner ?: return
-		spawnerState.setSpawnedItem(config.headItem)
+		if(type.startsWith("vanilla-")) {
+			val entity = EntityType.valueOf(type.replace("vanilla-", "").replace(".yml", "").uppercase())
+			spawnerState.spawnedType = entity
+		} else {
+			spawnerState.setSpawnedItem(config.headItem)
+		}
 		spawnerState.update()
 
 		val data = SpawnerData(event.block.location, type)
