@@ -51,6 +51,7 @@ class SpawnerConfigsManager() {
 						groupChances = listOf("in2", "in3", "in4").associateWith { 0.25 },
 						conditions = SpawnerConfig.SpawnConditions(yRanges = emptyList()),
 						paperItem = item,
+						infusionSettings = null
 					)
 					val loader = ConfigManager.retrieveLoaderYaml("vanilla-${it.name.lowercase()}.yml", customPath = SPAWNER_FOLDER)
 					val yaml = loader.load()
