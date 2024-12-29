@@ -23,6 +23,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	companion object {
 		val SPAWNER_NAMESPACE = NamespacedKey("customspawners", "spawner")
+		val INFUSE_NAMESPACE = NamespacedKey("customspawners", "infuse")
 	}
 
 	private val spawnerConfigsManager: SpawnerConfigsManager = SpawnerConfigsManager()
@@ -58,6 +59,17 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		return item
 	}
 
+	fun generateUninfusedSpawnerItem(name: String): ItemStack? {
+		val config = configs[name] ?: return null
+		val item = config.infusionSettings?.infusionItem ?: return null
+		item.editMeta {
+			it.persistentDataContainer.set(INFUSE_NAMESPACE, PersistentDataType.STRING, name)
+		}
+		return item
+	}
+
+	fun getSpawnerById(id: String): Spawner? = spawners.firstOrNull { it.id == id }
+
 	fun reloadConfigs() {
 		configs = spawnerConfigsManager.loadConfigs()
 		spawners.forEach {
@@ -66,7 +78,14 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	}
 
 	@EventHandler
-	fun blockPlaceEvent(event: BlockPlaceEvent) {
+	fun uninfusedPlaceEvent(event: BlockPlaceEvent) {
+		val item = event.itemInHand
+		if(!item.hasItemMeta()) return
+		if(item.itemMeta.persistentDataContainer.has(INFUSE_NAMESPACE)) event.isCancelled = true
+	}
+
+	@EventHandler
+	fun spawnerPlaceEvent(event: BlockPlaceEvent) {
 		val item = event.itemInHand
 		if(!item.hasItemMeta()) return
 		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
