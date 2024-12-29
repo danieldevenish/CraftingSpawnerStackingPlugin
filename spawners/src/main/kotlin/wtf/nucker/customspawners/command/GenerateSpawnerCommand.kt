@@ -4,18 +4,21 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.entity.Player
 import revxrsal.commands.annotation.Command
+import revxrsal.commands.annotation.DefaultFor
+import revxrsal.commands.annotation.Subcommand
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
 
+@Command("genspawner")
 class GenerateSpawnerCommand(private val spawnerManager: SpawnerManager) {
 
-	@Command("genspawner")
+	@DefaultFor("genspawner")
 	fun spawnerMenuCommand(player: Player) {
 		val menu = InfusionMenu()
 		menu.show(player)
 	}
 
-	@Command("genspawner infused")
+	@Subcommand("infused")
 	fun generateSpawnerCommand(player: Player, name: String) {
 		val item = spawnerManager.generateSpawnerItem(name)
 		if(item == null) {
@@ -26,7 +29,7 @@ class GenerateSpawnerCommand(private val spawnerManager: SpawnerManager) {
 		player.sendMessage(Component.text("Item has been added"))
 	}
 
-	@Command("genspawner uninfused")
+	@Subcommand("uninfused")
 	fun uninfusedSpawner(player: Player, name: String) {
 		val item = spawnerManager.generateUninfusedSpawnerItem(name)
 		if(item == null) {
