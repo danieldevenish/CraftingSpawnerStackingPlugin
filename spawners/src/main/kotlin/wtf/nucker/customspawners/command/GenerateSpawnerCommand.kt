@@ -4,12 +4,20 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.entity.Player
 import revxrsal.commands.annotation.Command
+import revxrsal.commands.annotation.Optional
+import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
 
 class GenerateSpawnerCommand(private val spawnerManager: SpawnerManager) {
 
 	@Command("genspawner")
-	fun generateSpawnerCommand(player: Player, name: String) {
+	fun generateSpawnerCommand(player: Player, @Optional name: String = "") {
+		if(name == "") {
+			val menu = InfusionMenu()
+			menu.show(player)
+			return
+		}
+
 		val item = spawnerManager.generateSpawnerItem(name)
 		if(item == null) {
 			player.sendMessage(Component.text("Unable to find item", NamedTextColor.RED))
