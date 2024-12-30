@@ -15,7 +15,8 @@ import kotlin.time.Duration.Companion.seconds
 class Spawner(val id: String, internal var settings: SpawnerConfig, val block: Block) {
 
 
-	private var lastTrigger: Long = -1
+	var lastTrigger: Long = -1
+		private set
 
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
 		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
