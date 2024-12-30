@@ -19,7 +19,7 @@ class YamlStorage : DataStorage {
 	}
 
 	override fun retrievePlayerData(uuid: UUID): PlayerData {
-		val section = file.node("player.$uuid")
+		val section = file.node("player").node(uuid)
 		if(section.empty()) {
 			val data = PlayerData()
 			section.set(data)
@@ -30,7 +30,7 @@ class YamlStorage : DataStorage {
 	}
 
 	override fun updatePlayerData(uuid: UUID, newData: PlayerData) {
-		val section = file.node("player.$uuid")
+		val section = file.node("player").node(uuid)
 		section.set(newData)
 		loader.save(file)
 	}

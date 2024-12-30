@@ -127,14 +127,14 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 
 		val cost = spawner.infusionSettings!!.infusionCost
 		val playerData = storage.retrievePlayerData(player)
-		if(playerData.eco < cost) {
+		if(playerData.fuel < cost) {
 			player.sendMessage(Component.text("Not enough fuel"))
 			return
 		}
 
 
 		val generatedSpawner = spawnerManager.generateSpawnerItem(id)!!
-		playerData.eco -= cost
+		playerData.fuel -= cost
 		storage.updatePlayerData(player.uniqueId, playerData)
 		if(uninfusedItem.amount == 1) event.inventory.remove(uninfusedItem) else uninfusedItem.amount--
 		getItemInInfusedSlot(event.inventory)?.let { event.whoClicked.inventory.addItem(it) }
@@ -152,6 +152,6 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		val cost = spawner.infusionSettings?.infusionCost ?: return 4 // No cost, therefore has 100% of the fuel
 		val playerData = storage.retrievePlayerData(event.whoClicked.uniqueId)
 
-		return floor((playerData.eco.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()
+		return floor((playerData.fuel.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()
 	}
 }
