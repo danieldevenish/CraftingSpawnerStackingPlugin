@@ -9,15 +9,19 @@ import org.bukkit.block.CreatureSpawner
 import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
+import org.bukkit.event.block.Action
 import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.entity.SpawnerSpawnEvent
+import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.config.SettingsConfig
+import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
+import wtf.nucker.customspawners.inventory.SpawnerMenu
 
 class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, config: SettingsConfig) : Listener {
 
@@ -68,7 +72,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		return item
 	}
 
-	fun getSpawnerById(id: String): Spawner? = spawners.firstOrNull { it.id == id }
+	fun getSpawnerSettingsById(id: String): SpawnerConfig? = configs[id]
 
 	fun reloadConfigs() {
 		configs = spawnerConfigsManager.loadConfigs()
@@ -115,6 +119,16 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 			.forEach {
 				spawners.remove(it)
 			}
+	}
+
+	@EventHandler
+	fun interactWithBlockEvent(event: PlayerInteractEvent) {
+		if(event.action != Action.RIGHT_CLICK_BLOCK) return
+		val block = event.clickedBlock ?: return
+		val spawner = spawners.firstOrNull { it.block.location == block.location } ?: return
+
+		val menu = SpawnerMenu(spawner)
+		menu.show(event.player)
 	}
 
 	@EventHandler

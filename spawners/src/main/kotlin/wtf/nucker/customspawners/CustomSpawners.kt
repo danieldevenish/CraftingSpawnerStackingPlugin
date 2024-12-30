@@ -39,7 +39,7 @@ class CustomSpawners : JavaPlugin() {
 
 		commandManager.register(
 			EctoplasmCommand(storage),
-			GenerateSpawnerCommand(spawnerManager),
+			GenerateSpawnerCommand(spawnerManager, storage),
 			ReloadCommand(this)
 		)
 

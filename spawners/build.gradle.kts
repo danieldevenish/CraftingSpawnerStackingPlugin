@@ -7,6 +7,7 @@ dependencies {
     implementation(libs.lamp.common)
     implementation(libs.lamp.bukkit)
     implementation(libs.lamp.brigadier)
+    implementation(libs.inventoryFramework)
 }
 
 paper {

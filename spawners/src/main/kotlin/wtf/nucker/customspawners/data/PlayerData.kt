@@ -4,5 +4,5 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
 data class PlayerData(
-	val eco: Int = 0,
+	var eco: Int = 0,
 )

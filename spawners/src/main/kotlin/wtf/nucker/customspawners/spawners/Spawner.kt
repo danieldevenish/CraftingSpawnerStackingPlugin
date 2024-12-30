@@ -15,7 +15,8 @@ import kotlin.time.Duration.Companion.seconds
 class Spawner(val id: String, internal var settings: SpawnerConfig, val block: Block) {
 
 
-	private var lastTrigger: Long = -1
+	var lastTrigger: Long = -1
+		private set
 
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
 		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
@@ -31,7 +32,7 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 		if(System.currentTimeMillis() - lastTrigger >= settings.spawnRate.seconds.inWholeMilliseconds) {
 
 			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
-			if(mobs.count() >= settings.maxMobs) return false
+			if(settings.maxMobs != 0 && mobs.count() >= settings.maxMobs) return false
 
 			val blocks = area.collateBlocks()
 			if(blocks.none { it.type in settings.conditions.mustIncludeBlocks } && settings.conditions.mustIncludeBlocks.isNotEmpty()) return false
