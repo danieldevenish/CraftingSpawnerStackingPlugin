@@ -6,15 +6,16 @@ import org.bukkit.entity.Player
 import revxrsal.commands.annotation.Command
 import revxrsal.commands.annotation.DefaultFor
 import revxrsal.commands.annotation.Subcommand
+import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
 
 @Command("genspawner")
-class GenerateSpawnerCommand(private val spawnerManager: SpawnerManager) {
+class GenerateSpawnerCommand(private val spawnerManager: SpawnerManager, private val storage: DataStorage) {
 
 	@DefaultFor("genspawner")
 	fun spawnerMenuCommand(player: Player) {
-		val menu = InfusionMenu()
+		val menu = InfusionMenu(spawnerManager, storage)
 		menu.show(player)
 	}
 

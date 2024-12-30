@@ -16,6 +16,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.config.SettingsConfig
+import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 
@@ -68,7 +69,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		return item
 	}
 
-	fun getSpawnerById(id: String): Spawner? = spawners.firstOrNull { it.id == id }
+	fun getSpawnerSettingsById(id: String): SpawnerConfig? = configs[id]
 
 	fun reloadConfigs() {
 		configs = spawnerConfigsManager.loadConfigs()

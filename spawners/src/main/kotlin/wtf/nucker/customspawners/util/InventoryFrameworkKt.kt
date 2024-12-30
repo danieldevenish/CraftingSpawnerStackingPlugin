@@ -45,4 +45,6 @@ object InventoryFrameworkKt {
 		}
 		addPane(pane)
 	}
+
+	fun Slot.getIndex(length: Int) = (9 * getY(length)) + getX(length)
 }
