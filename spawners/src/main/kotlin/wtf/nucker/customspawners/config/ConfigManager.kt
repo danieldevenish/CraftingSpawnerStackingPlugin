@@ -5,10 +5,7 @@ import org.spongepowered.configurate.ConfigurationNode
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
-import wtf.nucker.customspawners.config.adapter.ComponentAdapter
-import wtf.nucker.customspawners.config.adapter.ItemStackAdapter
-import wtf.nucker.customspawners.config.adapter.LocationAdapter
-import wtf.nucker.customspawners.config.adapter.register
+import wtf.nucker.customspawners.config.adapter.*
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 
@@ -18,6 +15,7 @@ object ConfigManager {
 	private val serializers: TypeSerializerCollection = TypeSerializerCollection.builder()
 		.register(ComponentAdapter())
 		.register(LocationAdapter())
+		.register(EnchantmentAdapter())
 		.register(ItemStackAdapter())
 		.build()
 
