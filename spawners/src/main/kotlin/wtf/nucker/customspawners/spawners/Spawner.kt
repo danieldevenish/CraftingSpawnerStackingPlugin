@@ -32,7 +32,7 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 		if(System.currentTimeMillis() - lastTrigger >= settings.spawnRate.seconds.inWholeMilliseconds) {
 
 			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
-			if(mobs.count() >= settings.maxMobs) return false
+			if(settings.maxMobs != 0 && mobs.count() >= settings.maxMobs) return false
 
 			val blocks = area.collateBlocks()
 			if(blocks.none { it.type in settings.conditions.mustIncludeBlocks } && settings.conditions.mustIncludeBlocks.isNotEmpty()) return false
