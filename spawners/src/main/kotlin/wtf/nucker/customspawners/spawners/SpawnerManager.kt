@@ -6,6 +6,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.block.CreatureSpawner
+import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.EntityType
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -113,12 +114,34 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	@EventHandler
 	fun blockBreakEvent(event: BlockBreakEvent) {
+		handleSpawnerBreaking(event)
 		spawners
 			.toList() // copy list
 			.filter { it.block.location == event.block.location }
 			.forEach {
 				spawners.remove(it)
 			}
+	}
+
+	private fun handleSpawnerBreaking(event: BlockBreakEvent) {
+		if(event.block.type != Material.SPAWNER) return
+
+		val itemInHand = event.player.inventory.itemInMainHand // Cannot mine with off-hand
+		if(!itemInHand.hasItemMeta()) return
+		if(!itemInHand.itemMeta.enchants.keys.contains(Enchantment.SILK_TOUCH)) return
+		if(!event.player.hasPermission("customspawners.silktouch")) return
+
+		val spawner = spawners.firstOrNull { it.block.location == event.block.location }
+		val itemToDrop = if(spawner != null) {
+			generateSpawnerItem(spawner.id)!!
+		} else {
+			val spawnerState = event.block.state as? CreatureSpawner
+			if(spawnerState?.spawnedType == null) return
+			generateSpawnerItem("vanilla-${spawnerState.spawnedType!!.name.lowercase()}")!!
+		}
+
+		event.isDropItems = false
+		event.block.location.world.dropItemNaturally(event.block.location, itemToDrop)
 	}
 
 	@EventHandler
