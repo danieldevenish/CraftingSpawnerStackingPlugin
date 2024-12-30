@@ -63,7 +63,13 @@ class SpawnerMenu(private val spawner: Spawner) : ChestGui(6, Component.text("${
 			it.itemName(Component.text("Quantity: ${settings.spawnQuantity}", NamedTextColor.LIGHT_PURPLE))
 			it.lore(
 				settings.spawns
-					.map { spawn -> Component.text("${spawn.type} - ${spawn.chance}", NamedTextColor.DARK_GREEN).decoration(TextDecoration.ITALIC, false) }
+					.map { spawner ->
+						(if(spawner.group != "") settings.groupChances[spawner.group]!! else spawner.chance) to spawner
+					}
+					.map { spawn ->
+						Component.text("${spawn.second.id} (${spawn.second.type}) - ${spawn.first}", NamedTextColor.DARK_GREEN)
+							.decoration(TextDecoration.ITALIC, false)
+					}
 			)
 		}
 		addSingleItem(quantityItem.toGuiItem(), QUANTITY_ITEM_SLOT)
