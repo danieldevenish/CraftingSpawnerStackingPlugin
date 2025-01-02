@@ -2,7 +2,7 @@
 kotlin = "2.0.21"
 shadow = "8.3.5"
 
-userdev = "2.0.0-beta.8"
+userdev = "2.0.0-beta.11"
 pluginyml = "0.6.0"
 runtask = "2.3.1"
 
