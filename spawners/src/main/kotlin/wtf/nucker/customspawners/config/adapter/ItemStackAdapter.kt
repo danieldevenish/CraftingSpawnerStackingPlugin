@@ -1,5 +1,6 @@
 package wtf.nucker.customspawners.config.adapter
 
+import com.willfp.eco.core.items.Items
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
@@ -19,7 +20,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		val schema = node.get(ItemStackYamlSchema::class.java)!!
 		val item: ItemStack
 		if(schema.category == ItemStackYamlSchema.ItemCategory.ECO) {
-			item = ItemStack(Material.GOLD_INGOT)
+			item = Items.lookup(schema.type).item
 		} else {
 			item = ItemStack(Material.valueOf(schema.type))
 
@@ -45,20 +46,29 @@ class ItemStackAdapter : Adapter<ItemStack> {
 			return
 		}
 
-		// if eco item
-		// else
-		node.set(ItemStackYamlSchema(
-			ItemStackYamlSchema.ItemCategory.MINECRAFT,
-			item.type.name,
-			ItemStackYamlSchema.ItemMetaSchema(
-				item.itemMeta?.itemName(),
-				item.itemMeta?.lore(),
-				item.amount,
-				if(item.itemMeta?.hasCustomModelData() == true) item.itemMeta?.customModelData else null,
-				item.enchantments,
-				item.itemFlags.toList()
-			)
-		))
+		if(Items.isCustomItem(item)) {
+			Items.getCustomItem(item)!!.apply {
+				node.set(ItemStackYamlSchema(
+					ItemStackYamlSchema.ItemCategory.ECO,
+					key.key,
+					null
+				))
+			}
+		} else {
+			node.set(ItemStackYamlSchema(
+				ItemStackYamlSchema.ItemCategory.MINECRAFT,
+				item.type.name,
+				ItemStackYamlSchema.ItemMetaSchema(
+					item.itemMeta?.itemName(),
+					item.itemMeta?.lore(),
+					item.amount,
+					if(item.itemMeta?.hasCustomModelData() == true) item.itemMeta?.customModelData else null,
+					item.enchantments,
+					item.itemFlags.toList()
+				)
+			))
+		}
+
 	}
 
 	@ConfigSerializable
