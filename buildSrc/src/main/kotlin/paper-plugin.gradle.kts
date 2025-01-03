@@ -29,7 +29,7 @@ paper {
 
 	name = getName()
 	version = getVersion().toString()
-	authors = listOf("Minestars")
-	website = "minestars.live"
+	authors = listOf("Nucker")
+	website = "nucker.me"
 	prefix = getName()
 }

@@ -13,7 +13,7 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
 import kotlin.io.path.notExists
 
-class SpawnerConfigsManager() {
+class SpawnerConfigsManager {
 
 	companion object {
 		private val PLUGIN_FOLDER = Path.of(Bukkit.getPluginsFolder().absolutePath, ConfigManager.FOLDER_NAME)
