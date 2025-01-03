@@ -42,7 +42,12 @@ class YamlStorage : DataStorage {
 	}
 
 	override fun removeSpawnerData(location: Location) {
-		TODO("Not yet implemented")
+		val newList = getSpawnerData()
+			.toMutableList()
+		newList.removeAll { it.location == location }
+
+		file.node("spawners").setList(SpawnerData::class.java, newList)
+		loader.save(file)
 	}
 
 	override fun getSpawnerData(): List<SpawnerData> {

@@ -114,16 +114,17 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	@EventHandler
 	fun blockBreakEvent(event: BlockBreakEvent) {
-		handleSpawnerBreaking(event)
+		handleSilkTouch(event)
 		spawners
 			.toList() // copy list
 			.filter { it.block.location == event.block.location }
 			.forEach {
 				spawners.remove(it)
+				storage.removeSpawnerData(it.block.location)
 			}
 	}
 
-	private fun handleSpawnerBreaking(event: BlockBreakEvent) {
+	private fun handleSilkTouch(event: BlockBreakEvent) {
 		if(event.block.type != Material.SPAWNER) return
 
 		val itemInHand = event.player.inventory.itemInMainHand // Cannot mine with off-hand
