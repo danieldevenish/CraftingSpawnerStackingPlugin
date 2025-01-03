@@ -8,6 +8,7 @@ import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.SpawnerConfig
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.*
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
 import kotlin.io.path.notExists
@@ -52,7 +53,7 @@ class SpawnerConfigsManager() {
 					groupChances = listOf("in2", "in3", "in4").associateWith { 0.25 },
 					conditions = SpawnerConfig.SpawnConditions(yRanges = emptyList()),
 					paperItem = item,
-					infusionSettings = null
+					infusionSettings = Optional.empty()
 				)
 				val loader =
 					ConfigManager.retrieveLoaderYaml("vanilla-${it.name.lowercase()}.yml", customPath = SPAWNER_FOLDER)

@@ -7,6 +7,7 @@ import org.bukkit.entity.EntityType
 import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
+import java.util.*
 
 @ConfigSerializable
 data class SpawnerConfig(
@@ -22,7 +23,7 @@ data class SpawnerConfig(
 	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
 	val paperItem: ItemStack = ItemStack(Material.PAPER),
 	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD),
-	val infusionSettings: InfusionSettings? = InfusionSettings(),
+	val infusionSettings: Optional<InfusionSettings> = Optional.empty(),
 ) {
 	@ConfigSerializable
 	data class SpawnAreaConfig(

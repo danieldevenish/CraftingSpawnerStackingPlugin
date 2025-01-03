@@ -2,7 +2,6 @@ package wtf.nucker.customspawners.config.adapter
 
 import com.willfp.eco.core.items.Items
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemFlag
@@ -80,8 +79,8 @@ class ItemStackAdapter : Adapter<ItemStack> {
 
 		@ConfigSerializable
 		data class ItemMetaSchema(
-			val name: Component? = Component.text("Grass Block", NamedTextColor.GREEN),
-			val lore: List<Component>? = listOf(Component.text("This is a grass block", NamedTextColor.GRAY)),
+			val name: Component? = null,
+			val lore: List<Component>? = null,
 			val amount: Int = 1,
 			val modelData: Int? = null,
 			val enchantments: Map<Enchantment, Int> = emptyMap(),

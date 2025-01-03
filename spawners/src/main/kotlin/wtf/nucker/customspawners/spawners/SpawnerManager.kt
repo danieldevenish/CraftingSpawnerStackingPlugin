@@ -23,6 +23,7 @@ import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.SpawnerMenu
+import kotlin.jvm.optionals.getOrNull
 
 class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, config: SettingsConfig) : Listener {
 
@@ -66,7 +67,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	fun generateUninfusedSpawnerItem(name: String): ItemStack? {
 		val config = configs[name] ?: return null
-		val item = config.infusionSettings?.infusionItem ?: return null
+		val item = config.infusionSettings.getOrNull()?.infusionItem ?: return generateSpawnerItem(name)
 		item.editMeta {
 			it.persistentDataContainer.set(INFUSE_NAMESPACE, PersistentDataType.STRING, name)
 		}
