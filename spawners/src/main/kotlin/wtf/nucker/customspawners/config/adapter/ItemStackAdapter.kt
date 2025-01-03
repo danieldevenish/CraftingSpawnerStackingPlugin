@@ -46,29 +46,29 @@ class ItemStackAdapter : Adapter<ItemStack> {
 			return
 		}
 
-		if(Items.isCustomItem(item)) {
-			Items.getCustomItem(item)!!.apply {
+		try {
+			Items.getCustomItem(item)?.apply {
 				node.set(ItemStackYamlSchema(
 					ItemStackYamlSchema.ItemCategory.ECO,
 					key.key,
 					null
 				))
+				return@serialize
 			}
-		} else {
-			node.set(ItemStackYamlSchema(
-				ItemStackYamlSchema.ItemCategory.MINECRAFT,
-				item.type.name,
-				ItemStackYamlSchema.ItemMetaSchema(
-					item.itemMeta?.itemName(),
-					item.itemMeta?.lore(),
-					item.amount,
-					if(item.itemMeta?.hasCustomModelData() == true) item.itemMeta?.customModelData else null,
-					item.enchantments,
-					item.itemFlags.toList()
-				)
-			))
-		}
+		} catch (_: NullPointerException) {} // No ecoitems insta;
 
+		node.set(ItemStackYamlSchema(
+			ItemStackYamlSchema.ItemCategory.MINECRAFT,
+			item.type.name,
+			ItemStackYamlSchema.ItemMetaSchema(
+				item.itemMeta?.itemName(),
+				item.itemMeta?.lore(),
+				item.amount,
+				if(item.itemMeta?.hasCustomModelData() == true) item.itemMeta?.customModelData else null,
+				item.enchantments,
+				item.itemFlags.toList()
+			)
+		))
 	}
 
 	@ConfigSerializable
