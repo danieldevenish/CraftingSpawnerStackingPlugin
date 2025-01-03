@@ -39,7 +39,8 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 			Spawner(
 				it.type,
 				configs[it.type]!!,
-				it.location.block
+				it.location.block,
+				it.enableHologram
 			)
 		}
 		.toMutableList()
@@ -83,6 +84,11 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		}
 	}
 
+	fun updateSpawner(spawner: Spawner) {
+		storage.removeSpawnerData(spawner.block.location)
+		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.enableHologram))
+	}
+
 	@EventHandler
 	fun uninfusedPlaceEvent(event: BlockPlaceEvent) {
 		val item = event.itemInHand
@@ -110,7 +116,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 		val data = SpawnerData(event.block.location, type)
 		storage.addSpawnerData(data)
-		spawners.add(Spawner(type, config, event.block))
+		spawners.add(Spawner(type, config, event.block, true))
 	}
 
 	@EventHandler
@@ -120,6 +126,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 			.toList() // copy list
 			.filter { it.block.location == event.block.location }
 			.forEach {
+				it.destroy()
 				spawners.remove(it)
 				storage.removeSpawnerData(it.block.location)
 			}
@@ -152,7 +159,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		val block = event.clickedBlock ?: return
 		val spawner = spawners.firstOrNull { it.block.location == block.location } ?: return
 
-		val menu = SpawnerMenu(spawner)
+		val menu = SpawnerMenu(spawner, this)
 		menu.show(event.player)
 	}
 

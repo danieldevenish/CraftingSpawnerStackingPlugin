@@ -9,6 +9,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import wtf.nucker.customspawners.spawners.Spawner
+import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.getIndex
@@ -17,7 +18,8 @@ import wtf.nucker.customspawners.util.InventoryFrameworkKt.toHolder
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-class SpawnerMenu(private val spawner: Spawner) : ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
+class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: SpawnerManager)
+	: ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
 
 	private companion object {
 		val HEAD_ITEM_SLOT = Slot.fromXY(4, 1)
@@ -29,7 +31,7 @@ class SpawnerMenu(private val spawner: Spawner) : ChestGui(6, Component.text("${
 
 	private val settings = spawner.settings
 
-	private var hologramToggled = true
+//	private var hologramToggled = true
 
 	init {
 		backgroundPane(ItemStack(Material.BLACK_STAINED_GLASS_PANE).toGuiItem(), false) {
@@ -47,8 +49,9 @@ class SpawnerMenu(private val spawner: Spawner) : ChestGui(6, Component.text("${
 			))
 		}
 		addSingleItem(hologramToggleItem.toGuiItem {
-			hologramToggled = !hologramToggled
-			if(hologramToggled) {
+			spawner.enableHologram = !spawner.enableHologram
+			spawnerManager.updateSpawner(spawner)
+			if(spawner.enableHologram) {
 				it.whoClicked.sendMessage(Component.text("Hologram enabled", NamedTextColor.GREEN))
 			} else {
 				it.whoClicked.sendMessage(Component.text("Hologram disabled", NamedTextColor.RED))
