@@ -18,10 +18,10 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		if(node.isNull) return null
 		val schema = node.get(ItemStackYamlSchema::class.java)!!
 		val item: ItemStack
-		if(schema.category == ItemStackYamlSchema.ItemCategory.ECO) {
-			item = Items.lookup(schema.type).item
+		if(schema.type == ItemStackYamlSchema.ItemType.ECO) {
+			item = Items.lookup(schema.id).item
 		} else {
-			item = ItemStack(Material.valueOf(schema.type))
+			item = ItemStack(Material.valueOf(schema.id))
 
 			schema.meta?.apply {
 				item.amount = amount
@@ -48,7 +48,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		try {
 			Items.getCustomItem(item)?.apply {
 				node.set(ItemStackYamlSchema(
-					ItemStackYamlSchema.ItemCategory.ECO,
+					ItemStackYamlSchema.ItemType.ECO,
 					key.key,
 					null
 				))
@@ -57,7 +57,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		} catch (_: NullPointerException) {} // No ecoitems insta;
 
 		node.set(ItemStackYamlSchema(
-			ItemStackYamlSchema.ItemCategory.MINECRAFT,
+			ItemStackYamlSchema.ItemType.MINECRAFT,
 			item.type.name,
 			ItemStackYamlSchema.ItemMetaSchema(
 				item.itemMeta?.itemName(),
@@ -72,8 +72,8 @@ class ItemStackAdapter : Adapter<ItemStack> {
 
 	@ConfigSerializable
 	private data class ItemStackYamlSchema(
-		val category: ItemCategory = ItemCategory.MINECRAFT,
-		val type: String = Material.GRASS_BLOCK.name,
+		val type: ItemType = ItemType.MINECRAFT,
+		val id: String = Material.GRASS_BLOCK.name,
 		val meta: ItemMetaSchema? = ItemMetaSchema()
 		) {
 
@@ -87,7 +87,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 			val flags: List<ItemFlag> = emptyList(),
 		)
 
-		enum class ItemCategory {
+		enum class ItemType {
 			MINECRAFT,
 			ECO
 		}
