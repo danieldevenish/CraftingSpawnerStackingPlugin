@@ -51,9 +51,9 @@ data class SpawnerConfig(
 
 	@ConfigSerializable
 	data class InfusionSettings(
-		val infusionItem: ItemStack = ItemStack(Material.GOLD_INGOT)
+		val item: ItemStack = ItemStack(Material.GOLD_INGOT)
 			.also { item -> item.editMeta { it.itemName(Component.text("Uninfused Spawner", NamedTextColor.LIGHT_PURPLE)) } },
-		val infusionCost: Int = 20,
+		val cost: Int = 20,
 	)
 
 	enum class SpawnAreaType {

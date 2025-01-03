@@ -67,7 +67,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	fun generateUninfusedSpawnerItem(name: String): ItemStack? {
 		val config = configs[name] ?: return null
-		val item = config.infusionSettings.getOrNull()?.infusionItem ?: return generateSpawnerItem(name)
+		val item = config.infusionSettings.getOrNull()?.item ?: return generateSpawnerItem(name)
 		item.editMeta {
 			it.persistentDataContainer.set(INFUSE_NAMESPACE, PersistentDataType.STRING, name)
 		}
