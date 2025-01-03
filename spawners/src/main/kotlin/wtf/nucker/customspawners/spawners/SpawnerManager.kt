@@ -23,6 +23,7 @@ import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.SpawnerMenu
+import kotlin.jvm.optionals.getOrNull
 
 class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, config: SettingsConfig) : Listener {
 
@@ -66,7 +67,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	fun generateUninfusedSpawnerItem(name: String): ItemStack? {
 		val config = configs[name] ?: return null
-		val item = config.infusionSettings?.infusionItem ?: return null
+		val item = config.infusionSettings.getOrNull()?.item ?: return generateSpawnerItem(name)
 		item.editMeta {
 			it.persistentDataContainer.set(INFUSE_NAMESPACE, PersistentDataType.STRING, name)
 		}
@@ -114,16 +115,17 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	@EventHandler
 	fun blockBreakEvent(event: BlockBreakEvent) {
-		handleSpawnerBreaking(event)
+		handleSilkTouch(event)
 		spawners
 			.toList() // copy list
 			.filter { it.block.location == event.block.location }
 			.forEach {
 				spawners.remove(it)
+				storage.removeSpawnerData(it.block.location)
 			}
 	}
 
-	private fun handleSpawnerBreaking(event: BlockBreakEvent) {
+	private fun handleSilkTouch(event: BlockBreakEvent) {
 		if(event.block.type != Material.SPAWNER) return
 
 		val itemInHand = event.player.inventory.itemInMainHand // Cannot mine with off-hand

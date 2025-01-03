@@ -14,7 +14,7 @@ dependencies {
     implementation(libs.lamp.bukkit)
     implementation(libs.lamp.brigadier)
     implementation(libs.inventoryFramework)
-    implementation(libs.eco)
+    compileOnly(libs.eco)
 }
 
 paper {
@@ -23,7 +23,7 @@ paper {
     serverDependencies {
         register("eco") {
             required = false
-            load = PaperPluginDescription.RelativeLoadOrder.AFTER
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
         }
     }
 }
