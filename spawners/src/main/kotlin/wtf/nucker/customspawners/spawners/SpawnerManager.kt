@@ -149,31 +149,31 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	@EventHandler
 	fun interactWithBlockEvent(event: PlayerInteractEvent) {
 		if(event.action != Action.RIGHT_CLICK_BLOCK) return
+		if(event.player.isSneaking) return
 		val block = event.clickedBlock ?: return
 		val spawner = spawners.firstOrNull { it.block.location == block.location } ?: return
 
 		val item = event.player.inventory.itemInMainHand
-		if(item.type == Material.AIR || !item.type.isBlock || event.player.isSneaking) { // Not hold block, or shifting
-			event.isCancelled = true
-			val menu = SpawnerMenu(spawner)
-			menu.show(event.player)
+
+		if(item.itemMeta?.persistentDataContainer?.has(SPAWNER_NAMESPACE) == true) { // Custom spawner
+			val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
+
+			if(type == spawner.id) {
+				event.isCancelled = true
+
+				if(item.amount > 1) {
+					item.amount--
+				} else {
+					event.player.inventory.setItemInMainHand(null)
+				}
+				spawner.stackAmount++
+			}
 			return
 		}
 
-		if(!item.hasItemMeta()) return
-		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
-		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
-
-		if(type == spawner.id) {
-			event.isCancelled = true
-
-			if(item.amount > 1) {
-				item.amount--
-			} else {
-				event.player.inventory.setItemInMainHand(null)
-			}
-			spawner.stackAmount++
-		}
+		event.isCancelled = true
+		val menu = SpawnerMenu(spawner)
+		menu.show(event.player)
 	}
 
 	@EventHandler
