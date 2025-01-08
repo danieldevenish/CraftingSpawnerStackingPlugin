@@ -152,13 +152,14 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		val block = event.clickedBlock ?: return
 		val spawner = spawners.firstOrNull { it.block.location == block.location } ?: return
 
-		if(!event.player.isSneaking) { // Not shifting
+		val item = event.player.inventory.itemInMainHand
+		if(item.type == Material.AIR || !item.type.isBlock || event.player.isSneaking) { // Not hold block, or shifting
+			event.isCancelled = true
 			val menu = SpawnerMenu(spawner)
 			menu.show(event.player)
 			return
 		}
 
-		val item = event.player.inventory.itemInMainHand
 		if(!item.hasItemMeta()) return
 		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
 		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
