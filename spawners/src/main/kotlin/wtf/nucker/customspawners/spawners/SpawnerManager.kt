@@ -164,8 +164,14 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
 
 		if(type == spawner.id) {
-			// stack
-			println("stack")
+			event.isCancelled = true
+
+			if(item.amount > 1) {
+				item.amount--
+			} else {
+				event.player.inventory.setItemInMainHand(null)
+			}
+			spawner.stackAmount++
 		}
 	}
 

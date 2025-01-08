@@ -18,6 +18,9 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 	var lastTrigger: Long = -1
 		private set
 
+	var stackAmount: Int = 1
+		internal set
+
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
 		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
 	} else {
