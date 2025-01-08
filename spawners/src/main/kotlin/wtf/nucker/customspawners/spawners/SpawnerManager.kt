@@ -39,7 +39,8 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 			Spawner(
 				it.type,
 				configs[it.type]!!,
-				it.location.block
+				it.location.block,
+				it.stacking
 			)
 		}
 		.toMutableList()
@@ -110,7 +111,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 		val data = SpawnerData(event.block.location, type)
 		storage.addSpawnerData(data)
-		spawners.add(Spawner(type, config, event.block))
+		spawners.add(Spawner(type, config, event.block, 1))
 	}
 
 	@EventHandler
