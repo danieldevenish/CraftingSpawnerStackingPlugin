@@ -1,9 +1,13 @@
 package wtf.nucker.customspawners.spawners
 
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.JoinConfiguration
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.block.Block
+import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
+import org.bukkit.entity.TextDisplay
 import org.bukkit.inventory.ItemStack
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.util.Area3D
@@ -12,14 +16,31 @@ import wtf.nucker.customspawners.util.SphericalArea
 import wtf.nucker.customspawners.util.WeightedRandomPicker
 import kotlin.time.Duration.Companion.seconds
 
-class Spawner(val id: String, internal var settings: SpawnerConfig, val block: Block, stacking: Int) {
-
+class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableHologram: Boolean, stacking: Int) {
 
 	var lastTrigger: Long = -1
 		private set
 
 	var stackAmount: Int = stacking
 		internal set
+
+  var enableHologram: Boolean = enableHologram
+		set(value) {
+			field = value
+			if(field) {
+				hologram = generateHologram()
+			} else {
+				hologram.remove()
+			}
+		}
+
+	internal var settings: SpawnerConfig = settings
+		set(value) {
+			field = value
+			hologram = generateHologram()
+		}
+
+	private var hologram = generateHologram() 
 
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
 		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
@@ -29,6 +50,28 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 
 	init {
 		trigger()
+	}
+
+	private fun generateHologram(): TextDisplay {
+		@Suppress("UNNECESSARY_SAFE_CALL") // Hologram is null when first initialized using this function
+		hologram?.remove()
+		return block.location.world.spawn(
+			block.location.toCenterLocation().add(0.0, settings.hologramText.count().toDouble() / 4, 0.0),
+			TextDisplay::class.java
+		).apply {
+			text(Component.join(JoinConfiguration.newlines(), settings.hologramText))
+			billboard = Display.Billboard.CENTER
+			isSeeThrough = true
+		}.also {
+			if(!enableHologram) it.remove() // remove if hologram disabled TODO: Find better approach
+		}
+	}
+
+	fun destroy() {
+		if(block.type == Material.SPAWNER) {
+			block.type = Material.AIR
+		}
+		hologram.remove()
 	}
 
 	internal fun checkTrigger(): Boolean {

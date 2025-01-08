@@ -9,4 +9,5 @@ data class SpawnerData(
 	val location: Location = Location(Bukkit.getWorlds().first(), 0.0, 0.0, 0.0),
 	val type: String = "",
 	val stacking: Int = 1,
+	var enableHologram: Boolean = true
 )
