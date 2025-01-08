@@ -89,7 +89,8 @@ class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: Spaw
 			item.editMeta {
 				it.lore(listOf(
 					Component.text("Spawn Rate: ${settings.spawnRate}").decoration(TextDecoration.ITALIC, false),
-					Component.text("Next Spawn: $newTime").decoration(TextDecoration.ITALIC, false)
+					Component.text("Next Spawn: $newTime").decoration(TextDecoration.ITALIC, false),
+					Component.text("Stacking: x${spawner.stackAmount}").decoration(TextDecoration.ITALIC, false)
 				))
 			}
 			inventory.setItem(SPAWN_RATE_SLOT.getIndex(1), item)

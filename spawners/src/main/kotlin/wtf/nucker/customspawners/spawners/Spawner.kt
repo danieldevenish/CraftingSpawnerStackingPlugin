@@ -16,12 +16,15 @@ import wtf.nucker.customspawners.util.SphericalArea
 import wtf.nucker.customspawners.util.WeightedRandomPicker
 import kotlin.time.Duration.Companion.seconds
 
-class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableHologram: Boolean) {
+class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableHologram: Boolean, stacking: Int) {
 
 	var lastTrigger: Long = -1
 		private set
 
-	var enableHologram: Boolean = enableHologram
+	var stackAmount: Int = stacking
+		internal set
+
+  var enableHologram: Boolean = enableHologram
 		set(value) {
 			field = value
 			if(field) {
@@ -37,7 +40,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 			hologram = generateHologram()
 		}
 
-	private var hologram = generateHologram()
+	private var hologram = generateHologram() 
 
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
 		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
@@ -133,7 +136,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 	}
 
 	internal fun trigger() {
-		for (i in 1..settings.spawnQuantity) {
+		for (i in 1..settings.spawnQuantity * stackAmount) {
 			lastTrigger = System.currentTimeMillis()
 
 			val spawns: MutableMap<Double, List<SpawnerConfig.SpawnConfig>> = mutableMapOf()

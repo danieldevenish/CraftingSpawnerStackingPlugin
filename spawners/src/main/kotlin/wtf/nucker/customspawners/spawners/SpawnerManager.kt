@@ -40,7 +40,8 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 				it.type,
 				configs[it.type]!!,
 				it.location.block,
-				it.enableHologram
+				it.enableHologram,
+        it.stacking
 			)
 		}
 		.toMutableList()
@@ -86,7 +87,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	fun updateSpawner(spawner: Spawner) {
 		storage.removeSpawnerData(spawner.block.location)
-		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.enableHologram))
+		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.stackAmount, spawner.enableHologram))
 	}
 
 	@EventHandler
@@ -116,7 +117,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 		val data = SpawnerData(event.block.location, type)
 		storage.addSpawnerData(data)
-		spawners.add(Spawner(type, config, event.block, true))
+		spawners.add(Spawner(type, config, event.block, true, 1))
 	}
 
 	@EventHandler
@@ -156,9 +157,29 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	@EventHandler
 	fun interactWithBlockEvent(event: PlayerInteractEvent) {
 		if(event.action != Action.RIGHT_CLICK_BLOCK) return
+		if(event.player.isSneaking) return
 		val block = event.clickedBlock ?: return
 		val spawner = spawners.firstOrNull { it.block.location == block.location } ?: return
 
+		val item = event.player.inventory.itemInMainHand
+
+		if(item.itemMeta?.persistentDataContainer?.has(SPAWNER_NAMESPACE) == true) { // Custom spawner
+			val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
+
+			if(type == spawner.id) {
+				event.isCancelled = true
+
+				if(item.amount > 1) {
+					item.amount--
+				} else {
+					event.player.inventory.setItemInMainHand(null)
+				}
+				spawner.stackAmount++
+			}
+			return
+		}
+
+		event.isCancelled = true
 		val menu = SpawnerMenu(spawner, this)
 		menu.show(event.player)
 	}
