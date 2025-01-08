@@ -16,6 +16,7 @@ data class SpawnerConfig(
 	val spawnQuantity: Int = 1,
 	val maxMobs: Int = 10,
 	val stackable: Boolean = true,
+	val maxStack: Int = 128,
 	val spawns: List<SpawnConfig> = listOf(SpawnConfig(id = EntityType.COW.name), SpawnConfig(type = SpawnEntityType.ITEM, id = Material.DIAMOND.name, group = "group1")),
 	val groupChances: Map<String, Double> = mapOf("group1" to 0.5),
 	@Comment("Leave lists empty for no condition checks")
