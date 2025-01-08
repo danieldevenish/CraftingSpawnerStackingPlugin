@@ -4,13 +4,15 @@ import dev.jorel.commandapi.kotlindsl.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.entity.Player
+import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
 
-class SpawnerCommand(private val spawnerManager: SpawnerManager, private val storage: DataStorage) {
+class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, storage: DataStorage) {
+
 	init {
-		commandTree("spawner") {
+		commandTree("spawners") {
 			playerExecutor { sender, _ ->
 				val menu = InfusionMenu(spawnerManager, storage)
 				menu.show(sender)
@@ -18,7 +20,8 @@ class SpawnerCommand(private val spawnerManager: SpawnerManager, private val sto
 
 			literalArgument("reload") {
 				anyExecutor { sender, _ ->
-					sender.sendMessage("reload")
+					plugin.reloadConfigs()
+					sender.sendMessage(Component.text("Plugin reloaded", NamedTextColor.GREEN))
 				}
 			}
 

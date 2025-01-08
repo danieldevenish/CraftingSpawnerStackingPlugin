@@ -44,7 +44,7 @@ class CustomSpawners : JavaPlugin() {
 
 	private fun commands() {
 		CommandAPI.onEnable()
-		SpawnerCommand(spawnerManager, storage)
+		SpawnerCommand(this, spawnerManager, storage)
 	}
 
 	fun reloadConfigs() {
