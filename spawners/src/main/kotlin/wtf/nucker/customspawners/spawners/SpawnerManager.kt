@@ -87,7 +87,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	fun updateSpawner(spawner: Spawner) {
 		storage.removeSpawnerData(spawner.block.location)
-		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.enableHologram))
+		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.stackAmount, spawner.enableHologram))
 	}
 
 	@EventHandler
