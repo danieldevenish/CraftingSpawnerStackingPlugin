@@ -93,7 +93,7 @@ class Spawner(val id: String, internal var settings: SpawnerConfig, val block: B
 	}
 
 	internal fun trigger() {
-		for (i in 1..settings.spawnQuantity) {
+		for (i in 1..settings.spawnQuantity * stackAmount) {
 			lastTrigger = System.currentTimeMillis()
 
 			val spawns: MutableMap<Double, List<SpawnerConfig.SpawnConfig>> = mutableMapOf()
