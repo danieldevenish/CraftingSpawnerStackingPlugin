@@ -1,67 +1,162 @@
 package wtf.nucker.customspawners.command
 
+import dev.jorel.commandapi.kotlindsl.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
-import org.bukkit.World
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import revxrsal.commands.annotation.Command
-import revxrsal.commands.annotation.Named
-import revxrsal.commands.annotation.Subcommand
-import revxrsal.commands.bukkit.EntitySelector
+import wtf.nucker.customspawners.data.storage.DataStorage
+import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
 
-@Command("spawner")
-class SpawnerCommand(private val spawnerManager: SpawnerManager) {
+class SpawnerCommand(private val spawnerManager: SpawnerManager, private val storage: DataStorage) {
+	init {
+		commandTree("spawner") {
+			playerExecutor { sender, _ ->
+				val menu = InfusionMenu(spawnerManager, storage)
+				menu.show(sender)
+			}
 
-	@Subcommand("give")
-	fun give(sender: CommandSender, target: Player, spawner: String) {
-		val item = spawnerManager.generateUninfusedSpawnerItem(spawner)
-		if(item == null) {
-			sender.sendMessage(Component.text("Unable to find spawner", NamedTextColor.RED))
-			return
+			literalArgument("reload") {
+				anyExecutor { sender, _ ->
+					sender.sendMessage("reload")
+				}
+			}
+
+			literalArgument("give") {
+				playerArgument("target") {
+					stringArgument("type") {
+						anyExecutor { sender, args ->
+							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
+							if(item == null) {
+								sender.sendMessage(Component.text("Unable to find spawner", NamedTextColor.RED))
+								return@anyExecutor
+							}
+							(args["target"] as Player).inventory.addItem(item)
+							sender.sendMessage(Component.text("Spawner has been added"))
+						}
+					}
+				}
+			}
+
+			literalArgument("locate") {
+				literalArgument("player") {
+					playerArgument("target") {
+						literalArgument("all") {
+							anyExecutor { sender, args ->
+								sender.sendMessage("no spawners")
+							}
+						}
+						literalArgument("type") {
+							stringArgument("type") {
+								anyExecutor { sender, args ->
+									sender.sendMessage("no spawners")
+								}
+							}
+						}
+					}
+				}
+
+				literalArgument("world") {
+					worldArgument("world") {
+						literalArgument("all") {
+							anyExecutor { sender, args ->
+								sender.sendMessage("no spawners")
+							}
+						}
+						literalArgument("type") {
+							stringArgument("type") {
+								anyExecutor { sender, args ->
+									sender.sendMessage("no spawners")
+								}
+							}
+						}
+					}
+				}
+
+				literalArgument("near") {
+					literalArgument("all") {
+						anyExecutor { sender, args ->
+							sender.sendMessage("no spawners")
+						}
+					}
+					literalArgument("type") {
+						stringArgument("type") {
+							anyExecutor { sender, args ->
+								sender.sendMessage("no spawners")
+							}
+						}
+					}
+				}
+
+				literalArgument("all") {
+					anyExecutor { sender, args ->
+						sender.sendMessage("no spawners")
+					}
+				}
+				literalArgument("type") {
+					stringArgument("type") {
+						anyExecutor { sender, args ->
+							sender.sendMessage("no spawners")
+						}
+					}
+				}
+			}
+
+			literalArgument("fuel") {
+				literalArgument("view") {
+					playerArgument("target", true) {
+						playerExecutor { sender, args ->
+							val target: Player = args["player"] as? Player ?: sender
+							val data = storage.retrievePlayerData(target)
+
+							sender.sendMessage(Component.text(data.fuel))
+						}
+					}
+				}
+
+				literalArgument("set") {
+					playerArgument("target") {
+						integerArgument("amount") {
+							anyExecutor { sender, args ->
+								val target: Player by args
+								val data = storage.retrievePlayerData(target)
+
+								data.fuel = args["amount"] as Int
+								storage.updatePlayerData(target.uniqueId, data)
+								sender.sendMessage(Component.text("Updated!"))
+							}
+						}
+					}
+				}
+			}
+			literalArgument("generate") {
+				literalArgument("uninfused") {
+					stringArgument("type") {
+						playerExecutor { sender, args ->
+							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
+							if(item == null) {
+								sender.sendMessage(Component.text("Unable to find item", NamedTextColor.RED))
+								return@playerExecutor
+							}
+							sender.inventory.addItem(item)
+							sender.sendMessage(Component.text("Item has been added"))
+						}
+					}
+				}
+				literalArgument("infused") {
+					stringArgument("type") {
+						playerExecutor { sender, args ->
+							val item = spawnerManager.generateSpawnerItem(args["type"] as String)
+							if(item == null) {
+								sender.sendMessage(Component.text("Unable to find item", NamedTextColor.RED))
+								return@playerExecutor
+							}
+							sender.inventory.addItem(item)
+							sender.sendMessage(Component.text("Item has been added"))
+						}
+					}
+				}
+			}
 		}
-		target.inventory.addItem(item)
-		sender.sendMessage(Component.text("Spawner has been added"))
-	}
-
-	@Subcommand("locate player <player> all")
-	fun locateAllPlayer(sender: CommandSender, @Named("player") player: EntitySelector<Player>) {
-		sender.sendMessage(Component.text("no spawners"))
-	}
-
-//	@Subcommand("locate player <player> type")
-//	fun locateTypePlayer(sender: CommandSender, player: Player, spawner: String) {
-//		sender.sendMessage(Component.text("no spawners"))
-//	}
-
-	@Subcommand("locate world <world> all")
-	fun locateAllWorld(sender: CommandSender, world: World) {
-		sender.sendMessage(Component.text("no spawners"))
-	}
-
-	@Subcommand("locate world <world> type")
-	fun locateTypeWorld(sender: CommandSender, world: World, spawner: String) {
-		sender.sendMessage(Component.text("no spawners"))
-	}
-
-	@Subcommand("locate near all")
-	fun locateAllNear(sender: CommandSender) {
-		sender.sendMessage(Component.text("no spawners"))
-	}
-
-	@Subcommand("locate near type")
-	fun locateTypeNear(sender: CommandSender, spawner: String) {
-		sender.sendMessage(Component.text("no spawners"))
-	}
-
-	@Subcommand("locate all")
-	fun locateAll(sender: CommandSender) {
-		sender.sendMessage(Component.text("no spawners"))
-	}
-
-	@Subcommand("locate type")
-	fun locateType(sender: CommandSender, spawner: String) {
-		sender.sendMessage(Component.text("no spawners"))
 	}
 }
