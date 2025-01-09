@@ -7,6 +7,8 @@ import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.ConfigurationNode
+import org.spongepowered.configurate.kotlin.extensions.get
+import org.spongepowered.configurate.kotlin.extensions.set
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.lang.reflect.Type
 
@@ -16,7 +18,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 
 	override fun deserialize(type: Type, node: ConfigurationNode): ItemStack? {
 		if(node.isNull) return null
-		val schema = node.get(ItemStackYamlSchema::class.java)!!
+		val schema = node.get(ItemStackYamlSchema::class)!!
 		val item: ItemStack
 		if(schema.type == ItemStackYamlSchema.ItemType.ECO) {
 			item = Items.lookup(schema.id).item
@@ -47,7 +49,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 
 		try {
 			Items.getCustomItem(item)?.apply {
-				node.set(ItemStackYamlSchema(
+				node.set(ItemStackYamlSchema::class, ItemStackYamlSchema(
 					ItemStackYamlSchema.ItemType.ECO,
 					key.key,
 					null
@@ -56,7 +58,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 			}
 		} catch (_: NullPointerException) {} // No ecoitems insta;
 
-		node.set(ItemStackYamlSchema(
+		node.set(ItemStackYamlSchema::class, ItemStackYamlSchema(
 			ItemStackYamlSchema.ItemType.MINECRAFT,
 			item.type.name,
 			ItemStackYamlSchema.ItemMetaSchema(
@@ -71,7 +73,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 	}
 
 	@ConfigSerializable
-	private data class ItemStackYamlSchema(
+	data class ItemStackYamlSchema(
 		val type: ItemType = ItemType.MINECRAFT,
 		val id: String = Material.GRASS_BLOCK.name,
 		val meta: ItemMetaSchema? = ItemMetaSchema()

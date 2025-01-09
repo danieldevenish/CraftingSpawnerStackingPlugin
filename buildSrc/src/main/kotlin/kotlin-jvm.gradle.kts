@@ -12,6 +12,10 @@ repositories {
 	maven("https://jitpack.io")
 }
 
+dependencies {
+	implementation(kotlin("reflect"))
+}
+
 kotlin {
 	compilerOptions {
 		jvmTarget.set(JvmTarget.JVM_21)
