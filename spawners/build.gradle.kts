@@ -10,6 +10,7 @@ repositories {
 
 dependencies {
     implementation(libs.configurate.yaml)
+    implementation(libs.configurate.kotlin)
     implementation(libs.lamp.common)
     implementation(libs.lamp.bukkit)
     implementation(libs.lamp.brigadier)
