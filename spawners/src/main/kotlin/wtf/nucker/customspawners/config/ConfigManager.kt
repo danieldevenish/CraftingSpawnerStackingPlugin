@@ -24,11 +24,11 @@ object ConfigManager {
 
 		val node = loader.load()
 		val config = node.get(T::class.java)!!
-		reloadConfig(name, config, customPath)
+		saveConfig(name, config, customPath)
 		return config
 	}
 
-	fun <T : Any> reloadConfig(name: String, configClass: T, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)) {
+	fun <T : Any> saveConfig(name: String, configClass: T, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)) {
 		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
 
 		val node: ConfigurationNode = loader.load()
