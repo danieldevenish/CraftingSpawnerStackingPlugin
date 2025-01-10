@@ -3,6 +3,7 @@ package wtf.nucker.customspawners
 import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIBukkitConfig
 import org.bukkit.plugin.java.JavaPlugin
+import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.command.SpawnerCommand
 import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.SettingsConfig
@@ -16,6 +17,7 @@ class CustomSpawners : JavaPlugin() {
 	private lateinit var storage: DataStorage
 
 	private lateinit var spawnerManager: SpawnerManager
+	private lateinit var boosterManager: BoosterManager
 
 	override fun onLoad() {
 		CommandAPI.onLoad(
@@ -34,6 +36,7 @@ class CustomSpawners : JavaPlugin() {
 		}
 
 		spawnerManager = SpawnerManager(this, storage, config)
+		boosterManager = BoosterManager()
 
 		commands()
 	}
@@ -53,5 +56,6 @@ class CustomSpawners : JavaPlugin() {
 			(storage as YamlStorage).reload()
 		}
 		spawnerManager.reloadConfigs()
+		boosterManager.reloadConfig()
 	}
 }
