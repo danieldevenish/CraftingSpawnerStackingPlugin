@@ -23,6 +23,7 @@ import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.SpawnerMenu
+import kotlin.jvm.optionals.getOrNull
 
 class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, config: SettingsConfig) : Listener {
 
@@ -38,7 +39,9 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 			Spawner(
 				it.type,
 				configs[it.type]!!,
-				it.location.block
+				it.location.block,
+				it.enableHologram,
+        it.stacking
 			)
 		}
 		.toMutableList()
@@ -66,7 +69,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 	fun generateUninfusedSpawnerItem(name: String): ItemStack? {
 		val config = configs[name] ?: return null
-		val item = config.infusionSettings?.infusionItem ?: return null
+		val item = config.infusionSettings.getOrNull()?.item ?: return generateSpawnerItem(name)
 		item.editMeta {
 			it.persistentDataContainer.set(INFUSE_NAMESPACE, PersistentDataType.STRING, name)
 		}
@@ -80,6 +83,11 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		spawners.forEach {
 			it.settings = configs[it.id]!!
 		}
+	}
+
+	fun updateSpawner(spawner: Spawner) {
+		storage.removeSpawnerData(spawner.block.location)
+		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.stackAmount, spawner.enableHologram))
 	}
 
 	@EventHandler
@@ -109,21 +117,23 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 
 		val data = SpawnerData(event.block.location, type)
 		storage.addSpawnerData(data)
-		spawners.add(Spawner(type, config, event.block))
+		spawners.add(Spawner(type, config, event.block, true, 1))
 	}
 
 	@EventHandler
 	fun blockBreakEvent(event: BlockBreakEvent) {
-		handleSpawnerBreaking(event)
+		handleSilkTouch(event)
 		spawners
 			.toList() // copy list
 			.filter { it.block.location == event.block.location }
 			.forEach {
+				it.destroy()
 				spawners.remove(it)
+				storage.removeSpawnerData(it.block.location)
 			}
 	}
 
-	private fun handleSpawnerBreaking(event: BlockBreakEvent) {
+	private fun handleSilkTouch(event: BlockBreakEvent) {
 		if(event.block.type != Material.SPAWNER) return
 
 		val itemInHand = event.player.inventory.itemInMainHand // Cannot mine with off-hand
@@ -147,10 +157,30 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 	@EventHandler
 	fun interactWithBlockEvent(event: PlayerInteractEvent) {
 		if(event.action != Action.RIGHT_CLICK_BLOCK) return
+		if(event.player.isSneaking) return
 		val block = event.clickedBlock ?: return
 		val spawner = spawners.firstOrNull { it.block.location == block.location } ?: return
 
-		val menu = SpawnerMenu(spawner)
+		val item = event.player.inventory.itemInMainHand
+
+		if(item.itemMeta?.persistentDataContainer?.has(SPAWNER_NAMESPACE) == true) { // Custom spawner
+			val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
+
+			if(type == spawner.id) {
+				event.isCancelled = true
+
+				if(item.amount > 1) {
+					item.amount--
+				} else {
+					event.player.inventory.setItemInMainHand(null)
+				}
+				spawner.stackAmount++
+			}
+			return
+		}
+
+		event.isCancelled = true
+		val menu = SpawnerMenu(spawner, this)
 		menu.show(event.player)
 	}
 

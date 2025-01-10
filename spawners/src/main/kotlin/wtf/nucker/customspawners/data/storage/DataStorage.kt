@@ -4,7 +4,7 @@ import org.bukkit.Location
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.data.PlayerData
 import wtf.nucker.customspawners.data.SpawnerData
-import java.util.UUID
+import java.util.*
 
 interface DataStorage {
 

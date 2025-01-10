@@ -1,7 +1,7 @@
 package wtf.nucker.customspawners.config.adapter
 
+import com.willfp.eco.core.items.Items
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemFlag
@@ -18,10 +18,10 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		if(node.isNull) return null
 		val schema = node.get(ItemStackYamlSchema::class.java)!!
 		val item: ItemStack
-		if(schema.category == ItemStackYamlSchema.ItemCategory.ECO) {
-			item = ItemStack(Material.GOLD_INGOT)
+		if(schema.type == ItemStackYamlSchema.ItemType.ECO) {
+			item = Items.lookup(schema.id).item
 		} else {
-			item = ItemStack(Material.valueOf(schema.type))
+			item = ItemStack(Material.valueOf(schema.id))
 
 			schema.meta?.apply {
 				item.amount = amount
@@ -45,10 +45,19 @@ class ItemStackAdapter : Adapter<ItemStack> {
 			return
 		}
 
-		// if eco item
-		// else
+		try {
+			Items.getCustomItem(item)?.apply {
+				node.set(ItemStackYamlSchema(
+					ItemStackYamlSchema.ItemType.ECO,
+					key.key,
+					null
+				))
+				return@serialize
+			}
+		} catch (_: NullPointerException) {} // No ecoitems insta;
+
 		node.set(ItemStackYamlSchema(
-			ItemStackYamlSchema.ItemCategory.MINECRAFT,
+			ItemStackYamlSchema.ItemType.MINECRAFT,
 			item.type.name,
 			ItemStackYamlSchema.ItemMetaSchema(
 				item.itemMeta?.itemName(),
@@ -63,22 +72,22 @@ class ItemStackAdapter : Adapter<ItemStack> {
 
 	@ConfigSerializable
 	private data class ItemStackYamlSchema(
-		val category: ItemCategory = ItemCategory.MINECRAFT,
-		val type: String = Material.GRASS_BLOCK.name,
+		val type: ItemType = ItemType.MINECRAFT,
+		val id: String = Material.GRASS_BLOCK.name,
 		val meta: ItemMetaSchema? = ItemMetaSchema()
 		) {
 
 		@ConfigSerializable
 		data class ItemMetaSchema(
-			val name: Component? = Component.text("Grass Block", NamedTextColor.GREEN),
-			val lore: List<Component>? = listOf(Component.text("This is a grass block", NamedTextColor.GRAY)),
+			val name: Component? = null,
+			val lore: List<Component>? = null,
 			val amount: Int = 1,
 			val modelData: Int? = null,
 			val enchantments: Map<Enchantment, Int> = emptyMap(),
 			val flags: List<ItemFlag> = emptyList(),
 		)
 
-		enum class ItemCategory {
+		enum class ItemType {
 			MINECRAFT,
 			ECO
 		}

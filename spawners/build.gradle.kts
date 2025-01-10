@@ -1,3 +1,5 @@
+import net.minecrell.pluginyml.paper.PaperPluginDescription
+
 plugins {
     id("convention.paper-plugin")
 }
@@ -13,7 +15,7 @@ dependencies {
     implementation(libs.commandapi.kotlin)
 
     implementation(libs.inventoryFramework)
-    implementation(libs.ecoitems)
+    compileOnly(libs.eco)
 }
 
 tasks {
@@ -25,4 +27,10 @@ tasks {
 paper {
     name = "CustomSpawners"
     main = "wtf.nucker.customspawners.CustomSpawners"
+    serverDependencies {
+        register("eco") {
+            required = false
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+        }
+    }
 }

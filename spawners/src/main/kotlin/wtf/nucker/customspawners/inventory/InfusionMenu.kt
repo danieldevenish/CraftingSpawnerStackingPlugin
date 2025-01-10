@@ -21,6 +21,7 @@ import wtf.nucker.customspawners.util.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.getIndex
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.toHolder
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.floor
 
 class InfusionMenu(private val spawnerManager: SpawnerManager, private val storage: DataStorage) : ChestGui(6, Component.text("Infusion").toHolder()) {
@@ -125,7 +126,7 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		val id = uninfusedItem.itemMeta.persistentDataContainer.get(INFUSE_NAMESPACE, PersistentDataType.STRING)!!
 		val spawner = spawnerManager.getSpawnerSettingsById(id)!!
 
-		val cost = spawner.infusionSettings!!.infusionCost
+		val cost = spawner.infusionSettings.get().cost
 		val playerData = storage.retrievePlayerData(player)
 		if(playerData.fuel < cost) {
 			player.sendMessage(Component.text("Not enough fuel"))
@@ -149,7 +150,7 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		val id = uninfusedItem.itemMeta.persistentDataContainer.get(INFUSE_NAMESPACE, PersistentDataType.STRING) ?: return 0
 		val spawner = spawnerManager.getSpawnerSettingsById(id) ?: return 0
 
-		val cost = spawner.infusionSettings?.infusionCost ?: return 4 // No cost, therefore has 100% of the fuel
+		val cost = spawner.infusionSettings.getOrNull()?.cost ?: return 4 // No cost, therefore has 100% of the fuel
 		val playerData = storage.retrievePlayerData(event.whoClicked.uniqueId)
 
 		return floor((playerData.fuel.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()

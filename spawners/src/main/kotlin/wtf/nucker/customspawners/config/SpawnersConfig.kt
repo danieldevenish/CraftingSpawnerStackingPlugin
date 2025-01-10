@@ -7,6 +7,7 @@ import org.bukkit.entity.EntityType
 import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
+import java.util.*
 
 @ConfigSerializable
 data class SpawnerConfig(
@@ -15,6 +16,7 @@ data class SpawnerConfig(
 	val spawnQuantity: Int = 1,
 	val maxMobs: Int = 10,
 	val stackable: Boolean = true,
+	val maxStack: Int = 128,
 	val spawns: List<SpawnConfig> = listOf(SpawnConfig(id = EntityType.COW.name), SpawnConfig(type = SpawnEntityType.ITEM, id = Material.DIAMOND.name, group = "group1")),
 	val groupChances: Map<String, Double> = mapOf("group1" to 0.5),
 	@Comment("Leave lists empty for no condition checks")
@@ -22,7 +24,7 @@ data class SpawnerConfig(
 	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
 	val paperItem: ItemStack = ItemStack(Material.PAPER),
 	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD),
-	val infusionSettings: InfusionSettings? = InfusionSettings(),
+	val infusionSettings: Optional<InfusionSettings> = Optional.empty(),
 ) {
 	@ConfigSerializable
 	data class SpawnAreaConfig(
@@ -50,9 +52,9 @@ data class SpawnerConfig(
 
 	@ConfigSerializable
 	data class InfusionSettings(
-		val infusionItem: ItemStack = ItemStack(Material.GOLD_INGOT)
-			.also { item -> item.editMeta { it.itemName(Component.text("Uninfused Spawner", NamedTextColor.LIGHT_PURPLE)) } },
-		val infusionCost: Int = 20,
+		val item: ItemStack = ItemStack(Material.GOLD_INGOT)
+			.also { it.editMeta { meta -> meta.itemName(Component.text("Uninfused Spawner", NamedTextColor.LIGHT_PURPLE)) } },
+		val cost: Int = 20,
 	)
 
 	enum class SpawnAreaType {

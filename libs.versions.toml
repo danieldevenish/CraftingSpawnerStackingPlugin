@@ -9,7 +9,7 @@ runtask = "2.3.1"
 configurate = "4.1.2"
 commandapi = "9.7.0"
 inventoryFramework = "0.10.19"
-ecoitems = "5.59.2"
+eco = "6.74.5"
 
 
 [libraries]
@@ -24,6 +24,6 @@ configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref 
 commandapi = { module = "dev.jorel:commandapi-bukkit-shade-mojang-mapped", version.ref = "commandapi" }
 commandapi-kotlin = { module = "dev.jorel:commandapi-bukkit-kotlin", version.ref = "commandapi" }
 inventoryFramework = { module = "com.github.stefvanschie.inventoryframework:IF", version.ref = "inventoryFramework" }
-ecoitems = { module = "com.willfp:EcoItems", version.ref = "ecoitems" }
+eco = { module = "com.willfp:eco", version.ref = "eco" }
 
 [bundles]
