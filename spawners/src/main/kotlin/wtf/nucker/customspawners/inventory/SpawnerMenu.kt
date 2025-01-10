@@ -8,6 +8,7 @@ import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
+import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
@@ -59,7 +60,17 @@ class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: Spaw
 		}, HOLOGRAM_TOGGLE_SLOT)
 
 		val boosterItem = ItemStack(Material.EMERALD)
-		addSingleItem(boosterItem.toGuiItem(), BOOSTER_SLOT)
+		addSingleItem(boosterItem.toGuiItem(), BOOSTER_SLOT) {
+			val item = it.cursor
+			if(item.itemMeta?.persistentDataContainer?.has(Booster.BOOSTER_NAMESPACE) != true) return@addSingleItem
+
+			if(item.amount > 1) {
+				item.amount--
+			} else {
+				it.setCursor(null)
+			}
+			it.whoClicked.sendMessage(Component.text("Booster applied", NamedTextColor.GREEN))
+		}
 
 		val quantityItem = ItemStack(Material.PAPER)
 		quantityItem.editMeta {
