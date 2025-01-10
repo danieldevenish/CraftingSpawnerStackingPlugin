@@ -14,8 +14,8 @@ data class Booster(
 	val id: String = "",
 	val itemStack: ItemStack = ItemStack(Material.DIAMOND),
 	@Comment("100% = 1.0, 50% = 0.5, 25% = 0.25, 250% = 2.5, etc.")
-	val ratePercentage: Double = 0.0,
-	val amountPercentage: Double = 0.0,
+	val rateModifier: Double = 0.0,
+	val quantityModifier: Double = 0.0,
 	val duration: Int = 100,
 	val includeSpawners: List<String> = emptyList(),
 	val excludeSpawners: List<String> = emptyList(),

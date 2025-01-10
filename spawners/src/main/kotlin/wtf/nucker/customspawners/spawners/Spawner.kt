@@ -9,11 +9,13 @@ import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.TextDisplay
 import org.bukkit.inventory.ItemStack
+import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.util.Area3D
 import wtf.nucker.customspawners.util.CuboidArea
 import wtf.nucker.customspawners.util.SphericalArea
 import wtf.nucker.customspawners.util.WeightedRandomPicker
+import kotlin.math.round
 import kotlin.time.Duration.Companion.seconds
 
 class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableHologram: Boolean, stacking: Int) {
@@ -23,6 +25,15 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 
 	var stackAmount: Int = stacking
 		internal set
+
+	var booster: Booster? = null
+		set(value) {
+			field = value
+			boosterSet = System.currentTimeMillis()
+		}
+	var boosterSet: Long = System.currentTimeMillis()
+		internal set
+
 
   var enableHologram: Boolean = enableHologram
 		set(value) {
@@ -75,7 +86,8 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 	}
 
 	internal fun checkTrigger(): Boolean {
-		if(System.currentTimeMillis() - lastTrigger >= settings.spawnRate.seconds.inWholeMilliseconds) {
+		val rate = settings.spawnRate.seconds.inWholeSeconds * (booster?.rateModifier ?: 1.0)
+		if(System.currentTimeMillis() - lastTrigger >= rate.seconds.inWholeMilliseconds) {
 
 			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
 			if(settings.maxMobs != 0 && mobs.count() >= settings.maxMobs) return false
@@ -136,7 +148,9 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 	}
 
 	internal fun trigger() {
-		for (i in 1..settings.spawnQuantity * stackAmount) {
+		// Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists.
+		val amount = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * (booster?.quantityModifier ?: 1.0)).toInt()
+		for (i in 1..amount) {
 			lastTrigger = System.currentTimeMillis()
 
 			val spawns: MutableMap<Double, List<SpawnerConfig.SpawnConfig>> = mutableMapOf()
