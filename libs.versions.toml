@@ -2,12 +2,12 @@
 kotlin = "2.0.21"
 shadow = "8.3.5"
 
-userdev = "2.0.0-beta.11"
+userdev = "2.0.0-beta.12"
 pluginyml = "0.6.0"
 runtask = "2.3.1"
 
 configurate = "4.1.2"
-lamp = "3.3.2"
+commandapi = "9.7.0"
 inventoryFramework = "0.10.19"
 eco = "6.74.5"
 
@@ -21,9 +21,8 @@ pluginyml = { module = "net.minecrell.plugin-yml.paper:net.minecrell.plugin-yml.
 runtask = { module = "xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugin", version.ref = "runtask" }
 
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
-lamp-common = { module = "com.github.Revxrsal.Lamp:common", version.ref = "lamp" }
-lamp-bukkit = { module = "com.github.Revxrsal.Lamp:bukkit", version.ref = "lamp" }
-lamp-brigadier = { module = "com.github.Revxrsal.Lamp:brigadier", version.ref = "lamp" }
+commandapi = { module = "dev.jorel:commandapi-bukkit-shade-mojang-mapped", version.ref = "commandapi" }
+commandapi-kotlin = { module = "dev.jorel:commandapi-bukkit-kotlin", version.ref = "commandapi" }
 inventoryFramework = { module = "com.github.stefvanschie.inventoryframework:IF", version.ref = "inventoryFramework" }
 eco = { module = "com.willfp:eco", version.ref = "eco" }
 

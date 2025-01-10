@@ -10,11 +10,18 @@ repositories {
 
 dependencies {
     implementation(libs.configurate.yaml)
-    implementation(libs.lamp.common)
-    implementation(libs.lamp.bukkit)
-    implementation(libs.lamp.brigadier)
+
+    implementation(libs.commandapi)
+    implementation(libs.commandapi.kotlin)
+
     implementation(libs.inventoryFramework)
     compileOnly(libs.eco)
+}
+
+tasks {
+    shadowJar {
+        relocate("dev.jorel.commandapi", "wtf.nucker.customspawners.shade.commandapi")
+    }
 }
 
 paper {
