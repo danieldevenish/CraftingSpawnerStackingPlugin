@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.CustomSpawners
+import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
@@ -25,7 +26,7 @@ import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.SpawnerMenu
 import kotlin.jvm.optionals.getOrNull
 
-class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, config: SettingsConfig) : Listener {
+class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, private val boosterManager: BoosterManager, config: SettingsConfig) : Listener {
 
 	companion object {
 		val SPAWNER_NAMESPACE = NamespacedKey("customspawners", "spawner")
@@ -180,7 +181,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		}
 
 		event.isCancelled = true
-		val menu = SpawnerMenu(spawner, this)
+		val menu = SpawnerMenu(spawner, this, boosterManager)
 		menu.show(event.player)
 	}
 

@@ -16,8 +16,8 @@ class CustomSpawners : JavaPlugin() {
 	private lateinit var config: SettingsConfig
 	private lateinit var storage: DataStorage
 
-	private lateinit var spawnerManager: SpawnerManager
 	private lateinit var boosterManager: BoosterManager
+	private lateinit var spawnerManager: SpawnerManager
 
 	override fun onLoad() {
 		CommandAPI.onLoad(
@@ -35,8 +35,8 @@ class CustomSpawners : JavaPlugin() {
 			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
 		}
 
-		spawnerManager = SpawnerManager(this, storage, config)
 		boosterManager = BoosterManager()
+		spawnerManager = SpawnerManager(this, storage, boosterManager, config)
 
 		commands()
 	}
