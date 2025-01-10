@@ -5,11 +5,12 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.CustomSpawners
+import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
 
-class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, storage: DataStorage) {
+class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, storage: DataStorage, boosterManager: BoosterManager) {
 
 	init {
 		commandTree("spawners") {
@@ -36,6 +37,24 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 							}
 							(args["target"] as Player).inventory.addItem(item)
 							sender.sendMessage(Component.text("Spawner has been added"))
+						}
+					}
+				}
+			}
+
+			literalArgument("booster") {
+				stringArgument("booster") {
+					playerArgument("target", optional = true) {
+						playerExecutor { sender, args ->
+							val booster: String by args
+							val target = args["target"] as? Player ?: sender
+
+							val boosterConfig = boosterManager.getBooster(booster)
+							if(boosterConfig == null) {
+								sender.sendMessage(Component.text("Unable to find booster", NamedTextColor.RED))
+								return@playerExecutor
+							}
+							target.inventory.addItem(boosterConfig.generateItem())
 						}
 					}
 				}
