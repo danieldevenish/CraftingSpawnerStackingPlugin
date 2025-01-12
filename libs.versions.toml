@@ -6,6 +6,7 @@ userdev = "2.0.0-beta.12"
 pluginyml = "0.6.0"
 runtask = "2.3.1"
 
+mysql = "8.0.33"
 configurate = "4.1.2"
 commandapi = "9.7.0"
 inventoryFramework = "0.10.19"
@@ -24,6 +25,7 @@ userdev = { module = "io.papermc.paperweight.userdev:io.papermc.paperweight.user
 pluginyml = { module = "net.minecrell.plugin-yml.paper:net.minecrell.plugin-yml.paper.gradle.plugin", version.ref = "pluginyml" }
 runtask = { module = "xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugin", version.ref = "runtask" }
 
+mysql = { module = "mysql:mysql-connector-java", version.ref = "mysql" }
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
 commandapi = { module = "dev.jorel:commandapi-bukkit-shade-mojang-mapped", version.ref = "commandapi" }
 commandapi-kotlin = { module = "dev.jorel:commandapi-bukkit-kotlin", version.ref = "commandapi" }
