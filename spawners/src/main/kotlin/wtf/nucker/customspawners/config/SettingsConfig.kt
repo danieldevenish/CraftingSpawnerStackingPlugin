@@ -10,8 +10,10 @@ data class SettingsConfig(
 ) {
 	@ConfigSerializable
 	data class StorageSettings(
-			val type: String = "yaml",
-			@Comment("Leave blank for non database types")
-			val connectionUri: String = "",
-		)
+		val type: String = "yaml",
+		@Comment("Leave blank for non database types")
+		val connectionUri: String = "",
+		val username: String = "",
+		val password: String = "",
+	)
 }

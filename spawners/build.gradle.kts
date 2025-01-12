@@ -10,6 +10,7 @@ repositories {
 }
 
 dependencies {
+    implementation(libs.mysql)
     implementation(libs.configurate.yaml)
 
     implementation(libs.commandapi)
