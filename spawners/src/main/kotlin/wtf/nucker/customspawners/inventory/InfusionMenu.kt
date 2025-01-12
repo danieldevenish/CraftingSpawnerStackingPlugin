@@ -17,6 +17,7 @@ import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.spawners.SpawnerManager.Companion.INFUSE_NAMESPACE
+import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.getIndex
@@ -131,7 +132,7 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		val cost = spawner.infusionSettings.get().cost
 		val playerData = storage.retrievePlayerData(player)
 		if(playerData.fuel < cost) {
-			player.sendMessage(messages.missingFuel)
+			player.sendMessage(messages.missingFuel.placeholder("missing_fuel", cost - playerData.fuel))
 			return
 		}
 
@@ -142,7 +143,7 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		if(uninfusedItem.amount == 1) event.inventory.remove(uninfusedItem) else uninfusedItem.amount--
 		getItemInInfusedSlot(event.inventory)?.let { event.whoClicked.inventory.addItem(it) }
 		event.inventory.setItem(INFUSED_ITEM_SLOT.getIndex(1), generatedSpawner)
-		player.sendMessage(messages.successfullyInfused)
+		player.sendMessage(messages.successfullyInfused.placeholder("spawner", id))
 	}
 
 	private fun calculateFuelPercent(event: InventoryClickEvent): Int {

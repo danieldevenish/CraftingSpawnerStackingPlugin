@@ -32,11 +32,11 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 						anyExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
 							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner)
+								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
 								return@anyExecutor
 							}
 							(args["target"] as Player).inventory.addItem(item)
-							sender.sendMessage(messages.spawnerAdded)
+							sender.sendMessage(messages.spawnerAdded.placeholder("spawner", args["type"] as String))
 						}
 					}
 				}
@@ -51,7 +51,7 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 
 							val boosterConfig = boosterManager.getBooster(booster)
 							if(boosterConfig == null) {
-								sender.sendMessage(messages.unableToFindBooster)
+								sender.sendMessage(messages.unableToFindBooster.placeholder("booster", args["booster"] as String))
 								return@playerExecutor
 							}
 							target.inventory.addItem(boosterConfig.generateItem())
@@ -131,7 +131,7 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 							val target: Player = args["player"] as? Player ?: sender
 							val data = storage.retrievePlayerData(target)
 
-							sender.sendMessage(messages.viewFuel.placeholder("fuel", data.fuel))
+							sender.sendMessage(messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name))
 						}
 					}
 				}
@@ -145,7 +145,7 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 
 								data.fuel = args["amount"] as Int
 								storage.updatePlayerData(target.uniqueId, data)
-								sender.sendMessage(messages.updatedFuel)
+								sender.sendMessage(messages.updatedFuel.placeholder("fuel", args["amount"] as Int).placeholder("player", target.name))
 							}
 						}
 					}
@@ -157,11 +157,11 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
 							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner)
+								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
-							sender.sendMessage(messages.spawnerGiven)
+							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String))
 						}
 					}
 				}
@@ -170,11 +170,11 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateSpawnerItem(args["type"] as String)
 							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner)
+								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
-							sender.sendMessage(messages.spawnerGiven)
+							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String))
 						}
 					}
 				}

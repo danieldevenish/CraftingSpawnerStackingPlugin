@@ -16,6 +16,7 @@ import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
+import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.getIndex
@@ -75,7 +76,7 @@ class SpawnerMenu(
 			val id = item.itemMeta!!.persistentDataContainer.get(Booster.BOOSTER_NAMESPACE, PersistentDataType.STRING)!!
 
 			if(spawner.booster != null && (System.currentTimeMillis() - spawner.boosterSet).milliseconds.inWholeSeconds < spawner.booster!!.duration) {
-				it.whoClicked.sendMessage(messages.boosterAlreadyActive)
+				it.whoClicked.sendMessage(messages.boosterAlreadyActive.placeholder("booster", id))
 				return@addSingleItem
 			}
 			// Booster either doesn't exist or has expired
@@ -87,7 +88,7 @@ class SpawnerMenu(
 			} else {
 				it.setCursor(null)
 			}
-			it.whoClicked.sendMessage(messages.boosterApplied)
+			it.whoClicked.sendMessage(messages.boosterApplied.placeholder("booster", id))
 		}
 
 		val quantityItem = ItemStack(Material.PAPER)
