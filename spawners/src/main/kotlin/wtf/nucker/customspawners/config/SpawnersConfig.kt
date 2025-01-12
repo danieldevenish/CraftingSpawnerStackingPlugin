@@ -67,6 +67,7 @@ data class SpawnerConfig(
 		MOB,
 		MYTHIC_MOB,
 		ECO_ITEM,
-		ECO_ARMOR
+		ECO_ARMOR,
+		ECO_MOBS
 	}
 }

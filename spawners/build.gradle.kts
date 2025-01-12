@@ -19,6 +19,7 @@ dependencies {
 
     compileOnly(libs.eco)
     compileOnly(libs.eco.armor)
+    compileOnly(libs.eco.mobs)
     compileOnly(libs.mythicmobs)
 }
 
