@@ -1,5 +1,7 @@
 package wtf.nucker.customspawners.spawners
 
+import io.lumine.mythic.api.mobs.entities.SpawnReason
+import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
 import org.bukkit.Bukkit
@@ -188,10 +190,13 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 	private fun runSpawn(spawn: SpawnerConfig.SpawnConfig) {
 		val location = area.generateRandomLocation()
 
-		if(spawn.type == SpawnerConfig.SpawnEntityType.MOB) {
-			location.world.spawnEntity(location, EntityType.valueOf(spawn.id))
-		} else {
-			location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
+		when(spawn.type) {
+			SpawnerConfig.SpawnEntityType.MOB -> location.world.spawnEntity(location, EntityType.valueOf(spawn.id))
+			SpawnerConfig.SpawnEntityType.ITEM -> location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
+			SpawnerConfig.SpawnEntityType.MYTHIC_MOB -> run {
+				val mob = MythicBukkit.inst().mobManager.getMythicMob(spawn.id).orElse(null)!!
+				mob.mythicEntity.spawn(location, SpawnReason.SPAWNER)
+			}
 		}
 	}
 }
