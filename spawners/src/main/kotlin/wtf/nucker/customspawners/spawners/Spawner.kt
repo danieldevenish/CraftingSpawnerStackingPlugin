@@ -86,7 +86,10 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 	}
 
 	internal fun checkTrigger(): Boolean {
-		val rate = settings.spawnRate.seconds.inWholeSeconds * (booster?.rateModifier ?: 1.0)
+		val boosterModifier = if(System.currentTimeMillis() - boosterSet < (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
+			booster?.rateModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
+		} else 1.0 // 1.0 (no change) if booster has expired
+		val rate = settings.spawnRate.seconds.inWholeSeconds * boosterModifier
 		if(System.currentTimeMillis() - lastTrigger >= rate.seconds.inWholeMilliseconds) {
 
 			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
@@ -148,8 +151,12 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 	}
 
 	internal fun trigger() {
-		// Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists.
-		val amount = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * (booster?.quantityModifier ?: 1.0)).toInt()
+		val boosterModifier = if(System.currentTimeMillis() - boosterSet < (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
+			booster?.quantityModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
+		} else 1.0 // 1.0 (no change) if booster has expired
+
+		// Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists and not expired
+		val amount = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * boosterModifier).toInt()
 		for (i in 1..amount) {
 			lastTrigger = System.currentTimeMillis()
 
