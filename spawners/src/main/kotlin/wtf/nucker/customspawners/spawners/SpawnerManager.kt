@@ -104,14 +104,22 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
 
 		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
+		val spawnerData = configs[type]!!
 		val config = configs[type]!!
 
 		val spawnerState = event.block.state as? CreatureSpawner ?: return
-		if(type.startsWith("vanilla-")) {
-			val entity = EntityType.valueOf(type.replace("vanilla-", "").replace(".yml", "").uppercase())
-			spawnerState.spawnedType = entity
-		} else {
-			spawnerState.setSpawnedItem(config.headItem)
+		val firstSpawnType = spawnerData.spawns.firstOrNull()
+		when (firstSpawnType?.type) {
+			SpawnerConfig.SpawnEntityType.MOB -> {
+				val entity = EntityType.valueOf(firstSpawnType.id)
+				spawnerState.spawnedType = entity
+			}
+			SpawnerConfig.SpawnEntityType.ITEM -> {
+				spawnerState.setSpawnedItem(ItemStack(Material.valueOf(firstSpawnType.id)))
+			}
+			else -> {
+				spawnerState.setSpawnedItem(config.headItem)
+			}
 		}
 		spawnerState.update()
 
