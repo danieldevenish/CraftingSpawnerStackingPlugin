@@ -13,7 +13,6 @@ object ConfigManager {
 	const val FOLDER_NAME = "CustomSpawners"
 
 	private val serializers: TypeSerializerCollection = TypeSerializerCollection.builder()
-		.register(ComponentAdapter())
 		.register(LocationAdapter())
 		.register(EnchantmentAdapter())
 		.register(ItemStackAdapter())
@@ -43,6 +42,7 @@ object ConfigManager {
 			it.shouldCopyDefaults(true)
 			it.serializers { builder ->
 				builder.registerAll(serializers)
+				builder.registerExact(ComponentSerializer())
 			}
 		}
 		.indent(4)
