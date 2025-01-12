@@ -15,7 +15,9 @@ dependencies {
     implementation(libs.commandapi.kotlin)
 
     implementation(libs.inventoryFramework)
+
     compileOnly(libs.eco)
+    compileOnly(libs.mythicmobs)
 }
 
 tasks {
