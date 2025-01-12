@@ -1,5 +1,10 @@
 package wtf.nucker.customspawners.spawners
 
+import com.willfp.eco.core.items.Items
+import com.willfp.ecoarmor.sets.ArmorSets
+import com.willfp.ecoarmor.sets.ArmorSlot
+import com.willfp.ecomobs.mob.EcoMobs
+import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
 import org.bukkit.Bukkit
@@ -188,10 +193,20 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 	private fun runSpawn(spawn: SpawnerConfig.SpawnConfig) {
 		val location = area.generateRandomLocation()
 
-		if(spawn.type == SpawnerConfig.SpawnEntityType.MOB) {
-			location.world.spawnEntity(location, EntityType.valueOf(spawn.id))
-		} else {
-			location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
+		when(spawn.type) {
+			SpawnerConfig.SpawnEntityType.MOB -> location.world.spawnEntity(location, EntityType.valueOf(spawn.id))
+			SpawnerConfig.SpawnEntityType.ECO_MOBS -> EcoMobs.getByID(spawn.id)!!.spawn(location, com.willfp.ecomobs.mob.SpawnReason.NATURAL)
+			SpawnerConfig.SpawnEntityType.MYTHIC_MOB -> run {
+				val mob = MythicBukkit.inst().mobManager.getMythicMob(spawn.id).orElse(null)!!
+				mob.mythicEntity.spawn(location, io.lumine.mythic.api.mobs.entities.SpawnReason.SPAWNER)
+			}
+			SpawnerConfig.SpawnEntityType.ITEM -> location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
+			SpawnerConfig.SpawnEntityType.ECO_ITEM -> location.world.dropItemNaturally(location, Items.lookup(spawn.id).item)
+			SpawnerConfig.SpawnEntityType.ECO_ARMOR -> run {
+				ArmorSlot.entries.forEach {
+					location.world.dropItemNaturally(location, ArmorSets.getByID(spawn.id)!!.getItemStack(it))
+				}
+			}
 		}
 	}
 }

@@ -6,6 +6,7 @@ plugins {
 
 repositories {
     maven("https://repo.auxilor.io/repository/maven-public/")
+    maven("https://mvn.lumine.io/repository/maven-public/")
 }
 
 dependencies {
@@ -15,7 +16,11 @@ dependencies {
     implementation(libs.commandapi.kotlin)
 
     implementation(libs.inventoryFramework)
+
     compileOnly(libs.eco)
+    compileOnly(libs.eco.armor)
+    compileOnly(libs.eco.mobs)
+    compileOnly(libs.mythicmobs)
 }
 
 tasks {

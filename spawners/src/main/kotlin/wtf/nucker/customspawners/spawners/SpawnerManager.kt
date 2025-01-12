@@ -1,5 +1,10 @@
 package wtf.nucker.customspawners.spawners
 
+import com.willfp.eco.core.items.Items
+import com.willfp.ecoarmor.sets.ArmorSets
+import com.willfp.ecoarmor.sets.ArmorSlot
+import com.willfp.ecomobs.mob.EcoMobs
+import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
@@ -104,14 +109,31 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 		if(!item.itemMeta.persistentDataContainer.has(SPAWNER_NAMESPACE)) return
 
 		val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
+		val spawnerData = configs[type]!!
 		val config = configs[type]!!
 
 		val spawnerState = event.block.state as? CreatureSpawner ?: return
-		if(type.startsWith("vanilla-")) {
-			val entity = EntityType.valueOf(type.replace("vanilla-", "").replace(".yml", "").uppercase())
-			spawnerState.spawnedType = entity
-		} else {
-			spawnerState.setSpawnedItem(config.headItem)
+		val firstSpawnType = spawnerData.spawns.firstOrNull()
+		when (firstSpawnType?.type) {
+			SpawnerConfig.SpawnEntityType.MOB -> spawnerState.spawnedType = EntityType.valueOf(firstSpawnType.id)
+			SpawnerConfig.SpawnEntityType.MYTHIC_MOB -> {
+				val mob = MythicBukkit.inst().mobManager.getMythicMob(firstSpawnType.id).orElse(null)!!
+				spawnerState.setSpawnedItem(mob.mythicEntity.head)
+			}
+			SpawnerConfig.SpawnEntityType.ECO_MOBS -> {
+				val egg = EcoMobs.getByID(firstSpawnType.id)!!.spawnEgg
+				if(egg != null) {
+					spawnerState.setSpawnedItem(egg.item.item)
+				} else {
+					spawnerState.setSpawnedItem(config.headItem)
+				}
+			}
+			SpawnerConfig.SpawnEntityType.ITEM -> spawnerState.setSpawnedItem(ItemStack(Material.valueOf(firstSpawnType.id)))
+			SpawnerConfig.SpawnEntityType.ECO_ITEM -> spawnerState.setSpawnedItem(Items.lookup(firstSpawnType.id).item!!)
+			SpawnerConfig.SpawnEntityType.ECO_ARMOR -> spawnerState.setSpawnedItem(ArmorSets.getByID(firstSpawnType.id)!!.getItemStack(ArmorSlot.CHESTPLATE))
+			else -> {
+				spawnerState.setSpawnedItem(config.headItem)
+			}
 		}
 		spawnerState.update()
 

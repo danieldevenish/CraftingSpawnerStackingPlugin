@@ -64,6 +64,10 @@ data class SpawnerConfig(
 
 	enum class SpawnEntityType {
 		ITEM,
-		MOB
+		MOB,
+		MYTHIC_MOB,
+		ECO_ITEM,
+		ECO_ARMOR,
+		ECO_MOBS
 	}
 }
