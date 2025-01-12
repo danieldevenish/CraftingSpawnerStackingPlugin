@@ -195,6 +195,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 
 		when(spawn.type) {
 			SpawnerConfig.SpawnEntityType.MOB -> location.world.spawnEntity(location, EntityType.valueOf(spawn.id))
+			SpawnerConfig.SpawnEntityType.ECO_MOBS -> EcoMobs.getByID(spawn.id)!!.spawn(location, com.willfp.ecomobs.mob.SpawnReason.NATURAL)
 			SpawnerConfig.SpawnEntityType.MYTHIC_MOB -> run {
 				val mob = MythicBukkit.inst().mobManager.getMythicMob(spawn.id).orElse(null)!!
 				mob.mythicEntity.spawn(location, io.lumine.mythic.api.mobs.entities.SpawnReason.SPAWNER)
@@ -206,7 +207,6 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 					location.world.dropItemNaturally(location, ArmorSets.getByID(spawn.id)!!.getItemStack(it))
 				}
 			}
-			SpawnerConfig.SpawnEntityType.ECO_MOBS -> EcoMobs.getByID(spawn.id)!!.spawn(location, com.willfp.ecomobs.mob.SpawnReason.NATURAL)
 		}
 	}
 }
