@@ -13,6 +13,7 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.booster.BoosterManager
+import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
@@ -23,7 +24,11 @@ import wtf.nucker.customspawners.util.InventoryFrameworkKt.toHolder
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: SpawnerManager, private val boosterManager: BoosterManager)
+class SpawnerMenu(
+	private val spawner: Spawner,
+	private val spawnerManager: SpawnerManager,
+	private val boosterManager: BoosterManager,
+	private val messages: MessagesConfig)
 	: ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
 
 	private companion object {
@@ -57,9 +62,9 @@ class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: Spaw
 			spawner.enableHologram = !spawner.enableHologram
 			spawnerManager.updateSpawner(spawner)
 			if(spawner.enableHologram) {
-				it.whoClicked.sendMessage(Component.text("Hologram enabled", NamedTextColor.GREEN))
+				it.whoClicked.sendMessage(messages.hologramEnabled)
 			} else {
-				it.whoClicked.sendMessage(Component.text("Hologram disabled", NamedTextColor.RED))
+				it.whoClicked.sendMessage(messages.hologramDisabled)
 			}
 		}, HOLOGRAM_TOGGLE_SLOT)
 
@@ -70,7 +75,7 @@ class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: Spaw
 			val id = item.itemMeta!!.persistentDataContainer.get(Booster.BOOSTER_NAMESPACE, PersistentDataType.STRING)!!
 
 			if(spawner.booster != null && (System.currentTimeMillis() - spawner.boosterSet).milliseconds.inWholeSeconds < spawner.booster!!.duration) {
-				it.whoClicked.sendMessage(Component.text("Booster already active", NamedTextColor.RED))
+				it.whoClicked.sendMessage(messages.boosterAlreadyActive)
 				return@addSingleItem
 			}
 			// Booster either doesn't exist or has expired
@@ -82,7 +87,7 @@ class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: Spaw
 			} else {
 				it.setCursor(null)
 			}
-			it.whoClicked.sendMessage(Component.text("Booster applied", NamedTextColor.GREEN))
+			it.whoClicked.sendMessage(messages.boosterApplied)
 		}
 
 		val quantityItem = ItemStack(Material.PAPER)

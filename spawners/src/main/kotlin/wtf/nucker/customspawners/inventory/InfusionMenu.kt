@@ -13,6 +13,7 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
+import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.spawners.SpawnerManager.Companion.INFUSE_NAMESPACE
@@ -24,7 +25,8 @@ import wtf.nucker.customspawners.util.InventoryFrameworkKt.toHolder
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.floor
 
-class InfusionMenu(private val spawnerManager: SpawnerManager, private val storage: DataStorage) : ChestGui(6, Component.text("Infusion").toHolder()) {
+class InfusionMenu(private val spawnerManager: SpawnerManager, private val storage: DataStorage, private val messages: MessagesConfig)
+	: ChestGui(6, Component.text("Infusion").toHolder()) {
 
 	private companion object {
 		val UNINFUSED_ITEM_SLOT = Slot.fromXY(4, 2)
@@ -115,11 +117,11 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		val uninfusedItem = getItemInUninfusedSlot(event.inventory)
 
 		if(uninfusedItem == null) {
-			player.sendMessage(Component.text("No item to infuse"))
+			player.sendMessage(messages.noItemToInfuse)
 			return
 		}
 		if(!uninfusedItem.hasItemMeta() || !uninfusedItem.itemMeta.persistentDataContainer.has(INFUSE_NAMESPACE)) {
-			player.sendMessage(Component.text("Not an uninfused item"))
+			player.sendMessage(messages.notUninfusedItem)
 			return
 		}
 
@@ -129,7 +131,7 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		val cost = spawner.infusionSettings.get().cost
 		val playerData = storage.retrievePlayerData(player)
 		if(playerData.fuel < cost) {
-			player.sendMessage(Component.text("Not enough fuel"))
+			player.sendMessage(messages.missingFuel)
 			return
 		}
 
@@ -140,7 +142,7 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		if(uninfusedItem.amount == 1) event.inventory.remove(uninfusedItem) else uninfusedItem.amount--
 		getItemInInfusedSlot(event.inventory)?.let { event.whoClicked.inventory.addItem(it) }
 		event.inventory.setItem(INFUSED_ITEM_SLOT.getIndex(1), generatedSpawner)
-		player.sendMessage(Component.text("That cost you $cost"))
+		player.sendMessage(messages.successfullyInfused)
 	}
 
 	private fun calculateFuelPercent(event: InventoryClickEvent): Int {
