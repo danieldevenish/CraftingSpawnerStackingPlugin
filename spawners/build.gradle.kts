@@ -18,6 +18,7 @@ dependencies {
     implementation(libs.inventoryFramework)
 
     compileOnly(libs.eco)
+    compileOnly(libs.eco.armor)
     compileOnly(libs.mythicmobs)
 }
 

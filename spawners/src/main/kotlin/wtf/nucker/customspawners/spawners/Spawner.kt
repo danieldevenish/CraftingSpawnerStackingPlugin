@@ -1,6 +1,8 @@
 package wtf.nucker.customspawners.spawners
 
 import com.willfp.eco.core.items.Items
+import com.willfp.ecoarmor.sets.ArmorSets
+import com.willfp.ecoarmor.sets.ArmorSlot
 import io.lumine.mythic.api.mobs.entities.SpawnReason
 import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
@@ -199,6 +201,11 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableH
 			}
 			SpawnerConfig.SpawnEntityType.ITEM -> location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
 			SpawnerConfig.SpawnEntityType.ECO_ITEM -> location.world.dropItemNaturally(location, Items.lookup(spawn.id).item)
+			SpawnerConfig.SpawnEntityType.ECO_ARMOR -> run {
+				ArmorSlot.entries.forEach {
+					location.world.dropItemNaturally(location, ArmorSets.getByID(spawn.id)!!.getItemStack(it))
+				}
+			}
 		}
 	}
 }

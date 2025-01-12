@@ -11,6 +11,7 @@ commandapi = "9.7.0"
 inventoryFramework = "0.10.19"
 
 eco = "6.74.5"
+ecoarmor = "8.71.2"
 mythicmobs = "5.6.1"
 
 
@@ -28,6 +29,7 @@ commandapi-kotlin = { module = "dev.jorel:commandapi-bukkit-kotlin", version.ref
 inventoryFramework = { module = "com.github.stefvanschie.inventoryframework:IF", version.ref = "inventoryFramework" }
 
 eco = { module = "com.willfp:eco", version.ref = "eco" }
+eco-armor = { module = "com.willfp:EcoArmor", version.ref= "ecoarmor" }
 mythicmobs = { module = "io.lumine:Mythic-Dist", version.ref = "mythicmobs" }
 
 [bundles]
