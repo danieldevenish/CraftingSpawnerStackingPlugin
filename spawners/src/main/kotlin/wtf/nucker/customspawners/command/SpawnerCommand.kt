@@ -1,7 +1,6 @@
 package wtf.nucker.customspawners.command
 
 import dev.jorel.commandapi.kotlindsl.*
-import net.kyori.adventure.text.TextReplacementConfig
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
@@ -9,6 +8,7 @@ import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
+import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 
 class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, storage: DataStorage, messages: MessagesConfig, boosterManager: BoosterManager) {
 
@@ -131,13 +131,7 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 							val target: Player = args["player"] as? Player ?: sender
 							val data = storage.retrievePlayerData(target)
 
-							sender.sendMessage(
-								messages.viewFuel.replaceText(TextReplacementConfig
-								.builder()
-								.matchLiteral("%fuel%")
-								.replacement(data.fuel.toString())
-								.build())
-							)
+							sender.sendMessage(messages.viewFuel.placeholder("fuel", data.fuel))
 						}
 					}
 				}
