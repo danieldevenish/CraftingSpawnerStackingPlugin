@@ -52,7 +52,7 @@ class CustomSpawners : JavaPlugin() {
 
 	private fun commands() {
 		CommandAPI.onEnable()
-		SpawnerCommand(this, spawnerManager, storage, messages, boosterManager)
+		SpawnerCommand(this, spawnerManager, storage, config.menus.infusionMenu, messages, boosterManager)
 	}
 
 	fun reloadConfigs() {

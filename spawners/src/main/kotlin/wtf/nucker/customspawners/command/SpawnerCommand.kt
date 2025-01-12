@@ -5,17 +5,24 @@ import org.bukkit.entity.Player
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig
+import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 
-class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, storage: DataStorage, messages: MessagesConfig, boosterManager: BoosterManager) {
+class SpawnerCommand(
+	plugin: CustomSpawners,
+	spawnerManager: SpawnerManager,
+	storage: DataStorage,
+	infusionMenuConfig: SettingsConfig.MenusConfig.InfusionMenuConfig,
+	messages: MessagesConfig,
+	boosterManager: BoosterManager) {
 
 	init {
 		commandTree("spawners") {
 			playerExecutor { sender, _ ->
-				val menu = InfusionMenu(spawnerManager, storage, messages)
+				val menu = InfusionMenu(spawnerManager, storage, infusionMenuConfig, messages)
 				menu.show(sender)
 			}
 

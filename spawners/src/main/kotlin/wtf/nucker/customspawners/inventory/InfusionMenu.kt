@@ -4,8 +4,6 @@ import com.github.stefvanschie.inventoryframework.gui.type.ChestGui
 import com.github.stefvanschie.inventoryframework.pane.Pane.Priority
 import com.github.stefvanschie.inventoryframework.pane.StaticPane
 import com.github.stefvanschie.inventoryframework.pane.util.Slot
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.entity.Player
@@ -14,6 +12,7 @@ import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.config.MessagesConfig
+import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.spawners.SpawnerManager.Companion.INFUSE_NAMESPACE
@@ -26,8 +25,12 @@ import wtf.nucker.customspawners.util.InventoryFrameworkKt.toHolder
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.floor
 
-class InfusionMenu(private val spawnerManager: SpawnerManager, private val storage: DataStorage, private val messages: MessagesConfig)
-	: ChestGui(6, Component.text("Infusion").toHolder()) {
+class InfusionMenu(
+	private val spawnerManager: SpawnerManager,
+	private val storage: DataStorage,
+	config: SettingsConfig.MenusConfig.InfusionMenuConfig,
+	private val messages: MessagesConfig
+) : ChestGui(6, config.title.toHolder()) {
 
 	private companion object {
 		val UNINFUSED_ITEM_SLOT = Slot.fromXY(4, 2)
@@ -42,7 +45,7 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 	private var fuelPercent = 0
 
 	init {
-		backgroundPane(ItemStack(Material.BLACK_STAINED_GLASS_PANE).toGuiItem(), false) {
+		backgroundPane(config.backgroundItem.toGuiItem(), false) {
 			if(it.currentItem?.type == Material.BLACK_STAINED_GLASS_PANE) it.isCancelled = true
 		}
 
@@ -58,26 +61,13 @@ class InfusionMenu(private val spawnerManager: SpawnerManager, private val stora
 		percentPane.setOnClick { it.isCancelled = true }
 		addPane(percentPane)
 
-		val cancelItem = ItemStack(Material.RED_STAINED_GLASS_PANE)
-		cancelItem.editMeta {
-			it.itemName(Component.text("Cancel", NamedTextColor.RED))
-			it.lore(listOf(
-				Component.text("Cancel infusion process", NamedTextColor.GRAY)
-			))
-		}
-		addSingleItem(cancelItem.toGuiItem(), CANCEL_SLOT) {
+		addSingleItem(config.cancelItem.toGuiItem(), CANCEL_SLOT) {
 			// TODO: functionality
 		}
 
-		val timeItem = ItemStack(Material.CLOCK)
-		addSingleItem(timeItem.toGuiItem(), TIME_SLOT)
+		addSingleItem(config.timeItem.toGuiItem(), TIME_SLOT)
 
-		val startItem = ItemStack(Material.GREEN_STAINED_GLASS_PANE)
-		startItem.editMeta {
-			it.itemName(Component.text("Start", NamedTextColor.RED))
-			Component.text("Start infusion process", NamedTextColor.GRAY)
-		}
-		addSingleItem(startItem.toGuiItem(), START_SLOT, onClick = ::onFusionStart)
+		addSingleItem(config.startItem.toGuiItem(), START_SLOT, onClick = ::onFusionStart)
 
 		val blankItem = ItemStack(Material.AIR)
 		addSingleItem(blankItem.toGuiItem(), UNINFUSED_ITEM_SLOT, priority = Priority.HIGHEST , cancelled = false)
