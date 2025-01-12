@@ -7,7 +7,12 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.Material
+import org.bukkit.enchantments.Enchantment
+import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataType
+import wtf.nucker.customspawners.booster.Booster
+import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
@@ -18,7 +23,7 @@ import wtf.nucker.customspawners.util.InventoryFrameworkKt.toHolder
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: SpawnerManager)
+class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: SpawnerManager, private val boosterManager: BoosterManager)
 	: ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
 
 	private companion object {
@@ -59,7 +64,26 @@ class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: Spaw
 		}, HOLOGRAM_TOGGLE_SLOT)
 
 		val boosterItem = ItemStack(Material.EMERALD)
-		addSingleItem(boosterItem.toGuiItem(), BOOSTER_SLOT)
+		addSingleItem(boosterItem.toGuiItem(), BOOSTER_SLOT) {
+			val item = it.cursor
+			if(item.itemMeta?.persistentDataContainer?.has(Booster.BOOSTER_NAMESPACE) != true) return@addSingleItem
+			val id = item.itemMeta!!.persistentDataContainer.get(Booster.BOOSTER_NAMESPACE, PersistentDataType.STRING)!!
+
+			if(spawner.booster != null && (System.currentTimeMillis() - spawner.boosterSet).milliseconds.inWholeSeconds < spawner.booster!!.duration) {
+				it.whoClicked.sendMessage(Component.text("Booster already active", NamedTextColor.RED))
+				return@addSingleItem
+			}
+			// Booster either doesn't exist or has expired
+			val booster = boosterManager.getBooster(id) ?: throw NullPointerException("Unable to find booster by id of $id")
+
+			spawner.booster = booster
+			if(item.amount > 1) {
+				item.amount--
+			} else {
+				it.setCursor(null)
+			}
+			it.whoClicked.sendMessage(Component.text("Booster applied", NamedTextColor.GREEN))
+		}
 
 		val quantityItem = ItemStack(Material.PAPER)
 		quantityItem.editMeta {
@@ -84,16 +108,43 @@ class SpawnerMenu(private val spawner: Spawner, private val spawnerManager: Spaw
 		addSingleItem(spawnRateItem.toGuiItem(), SPAWN_RATE_SLOT)
 
 		val runnable = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, Runnable {
-			val item = inventory.getItem(SPAWN_RATE_SLOT.getIndex(1))!!
-			val newTime = ((spawner.lastTrigger + settings.spawnRate.seconds.inWholeMilliseconds) - System.currentTimeMillis()).milliseconds.inWholeSeconds
-			item.editMeta {
+			val spawnItem = inventory.getItem(SPAWN_RATE_SLOT.getIndex(1))!!
+			val newSpawnTime = ((spawner.lastTrigger + settings.spawnRate.seconds.inWholeMilliseconds) - System.currentTimeMillis()).milliseconds.inWholeSeconds
+			spawnItem.editMeta {
 				it.lore(listOf(
 					Component.text("Spawn Rate: ${settings.spawnRate}").decoration(TextDecoration.ITALIC, false),
-					Component.text("Next Spawn: $newTime").decoration(TextDecoration.ITALIC, false),
+					Component.text("Next Spawn: $newSpawnTime").decoration(TextDecoration.ITALIC, false),
 					Component.text("Stacking: x${spawner.stackAmount}").decoration(TextDecoration.ITALIC, false)
 				))
 			}
-			inventory.setItem(SPAWN_RATE_SLOT.getIndex(1), item)
+
+			val boosterSlotItem = inventory.getItem(BOOSTER_SLOT.getIndex(1))!!
+			boosterSlotItem.editMeta {
+				val booster = spawner.booster
+				it.itemName(Component.text("Current Booster: ${spawner.booster?.id ?: "None active"}", NamedTextColor.LIGHT_PURPLE))
+				val runDuration = (System.currentTimeMillis() - spawner.boosterSet).milliseconds.inWholeSeconds
+				if(booster != null && runDuration < booster.duration) {
+					it.lore(listOf(
+						Component.empty(),
+						Component.text("Current Booster: ${booster.id}").decoration(TextDecoration.ITALIC, false),
+						Component.text("Expires in: ${booster.duration - runDuration}s")
+							.decoration(TextDecoration.ITALIC, false),
+						Component.text("Rate Modifier: ${booster.rateModifier * 100}%").decoration(TextDecoration.ITALIC, false),
+						Component.text("Quantity Modifier: ${booster.quantityModifier * 100}%").decoration(TextDecoration.ITALIC, false),
+						Component.empty()
+					))
+					it.addEnchant(Enchantment.values().first(), 1, true)
+					it.addItemFlags(ItemFlag.HIDE_ENCHANTS)
+				} else {
+					it.lore(listOf(
+						Component.text("No booster currently active", NamedTextColor.GRAY)
+					))
+					it.removeEnchantments()
+				}
+			}
+
+			inventory.setItem(SPAWN_RATE_SLOT.getIndex(1), spawnItem)
+			inventory.setItem(BOOSTER_SLOT.getIndex(1), boosterSlotItem)
 		}, 0L, 20L)
 		setOnClose {
 			runnable.cancel()

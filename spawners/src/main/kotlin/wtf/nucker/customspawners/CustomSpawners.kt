@@ -3,6 +3,7 @@ package wtf.nucker.customspawners
 import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIBukkitConfig
 import org.bukkit.plugin.java.JavaPlugin
+import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.command.SpawnerCommand
 import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.SettingsConfig
@@ -15,6 +16,7 @@ class CustomSpawners : JavaPlugin() {
 	private lateinit var config: SettingsConfig
 	private lateinit var storage: DataStorage
 
+	private lateinit var boosterManager: BoosterManager
 	private lateinit var spawnerManager: SpawnerManager
 
 	override fun onLoad() {
@@ -33,7 +35,8 @@ class CustomSpawners : JavaPlugin() {
 			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
 		}
 
-		spawnerManager = SpawnerManager(this, storage, config)
+		boosterManager = BoosterManager()
+		spawnerManager = SpawnerManager(this, storage, boosterManager, config)
 
 		commands()
 	}
@@ -44,7 +47,7 @@ class CustomSpawners : JavaPlugin() {
 
 	private fun commands() {
 		CommandAPI.onEnable()
-		SpawnerCommand(this, spawnerManager, storage)
+		SpawnerCommand(this, spawnerManager, storage, boosterManager)
 	}
 
 	fun reloadConfigs() {
@@ -53,5 +56,6 @@ class CustomSpawners : JavaPlugin() {
 			(storage as YamlStorage).reload()
 		}
 		spawnerManager.reloadConfigs()
+		boosterManager.reloadConfig()
 	}
 }
