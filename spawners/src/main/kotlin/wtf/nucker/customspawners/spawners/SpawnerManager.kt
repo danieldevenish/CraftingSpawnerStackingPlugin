@@ -30,6 +30,7 @@ import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.SpawnerMenu
+import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 import kotlin.jvm.optionals.getOrNull
 
 class SpawnerManager(
@@ -54,7 +55,7 @@ class SpawnerManager(
 				configs[it.type]!!,
 				it.location.block,
 				it.enableHologram,
-        it.stacking
+				it.stacking
 			)
 		}
 		.toMutableList()
@@ -205,6 +206,7 @@ class SpawnerManager(
 					event.player.inventory.setItemInMainHand(null)
 				}
 				spawner.stackAmount++
+				event.player.sendMessage(messages.spawnerStacked.placeholder("spawner", spawner.id).placeholder("stacked_amount", spawner.stackAmount))
 			}
 			return
 		}

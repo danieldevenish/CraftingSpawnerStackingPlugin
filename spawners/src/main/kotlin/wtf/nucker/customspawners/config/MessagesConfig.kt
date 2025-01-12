@@ -22,4 +22,6 @@ data class MessagesConfig(
 	val boosterApplied: Component = Component.text("Booster applied", NamedTextColor.GREEN),
 	val hologramEnabled: Component = Component.text("Hologram enabled", NamedTextColor.GREEN),
 	val hologramDisabled: Component = Component.text("Hologram disabled", NamedTextColor.RED),
+	val spawnerStacked: Component = Component.text("Successfully stacked spawner", NamedTextColor.GREEN),
+	val spawnerFailedStack: Component = Component.text("Spawner reached stacking limit", NamedTextColor.GREEN),
 )
