@@ -2,6 +2,8 @@ package wtf.nucker.customspawners.config
 
 import org.bukkit.Bukkit
 import org.spongepowered.configurate.CommentedConfigurationNode
+import org.spongepowered.configurate.kotlin.extensions.get
+import org.spongepowered.configurate.kotlin.objectMapperFactory
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
@@ -22,7 +24,7 @@ object ConfigManager {
 		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
 
 		val node = loader.load()
-		val config = node.get(T::class.java)!!
+		val config = node.get(T::class)!!
 		saveConfig(name, config, customPath)
 		return config
 	}
@@ -43,6 +45,7 @@ object ConfigManager {
 			it.serializers { builder ->
 				builder.registerAll(serializers)
 				builder.registerExact(ComponentSerializer())
+				builder.registerAnnotatedObjects(objectMapperFactory())
 			}
 		}
 		.indent(4)
