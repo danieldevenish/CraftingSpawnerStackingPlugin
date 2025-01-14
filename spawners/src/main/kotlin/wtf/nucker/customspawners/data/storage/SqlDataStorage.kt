@@ -31,6 +31,7 @@ class SqlDataStorage(storageSettings: SettingsConfig.StorageSettings) : DataStor
 			    y DOUBLE NOT NULL,
 			    z DOUBLE NOT NULL,
 			    `type` VARCHAR(255) NOT NULL,
+				placedBy Char(36) NOT NULL,
 			    stacking INT NOT NULL,
 			    enableHologram BOOLEAN NOT NULL,
 			    PRIMARY KEY (world, x, y, z)
@@ -75,8 +76,8 @@ class SqlDataStorage(storageSettings: SettingsConfig.StorageSettings) : DataStor
 		val statement = connection.createStatement()
 		data.apply {
 			statement.executeUpdate("""
-				INSERT INTO SpawnerData(world, x, y, z, `type`, stacking, enableHologram)
-				VALUES ('${location.world.name}', ${location.x}, ${location.y}, ${location.z}, '$type', $stacking, $enableHologram);
+				INSERT INTO SpawnerData(world, x, y, z, `type`, placedBy, stacking, enableHologram)
+				VALUES ('${location.world.name}', ${location.x}, ${location.y}, ${location.z}, '$type', '$placedBy', $stacking, $enableHologram);
 			""".trimIndent())
 		}
 		statement.close()
@@ -107,6 +108,7 @@ class SqlDataStorage(storageSettings: SettingsConfig.StorageSettings) : DataStor
 			val spawnerData = SpawnerData(
 				location,
 				results.getString("type"),
+				UUID.fromString(results.getString("placedBy")),
 				results.getInt("stacking"),
 				results.getBoolean("enableHologram")
 			)

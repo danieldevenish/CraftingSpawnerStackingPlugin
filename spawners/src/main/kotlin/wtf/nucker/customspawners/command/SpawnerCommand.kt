@@ -1,6 +1,10 @@
 package wtf.nucker.customspawners.command
 
 import dev.jorel.commandapi.kotlindsl.*
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
+import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
@@ -118,8 +122,21 @@ class SpawnerCommand(
 				}
 
 				literalArgument("all") {
-					anyExecutor { sender, args ->
-						sender.sendMessage("no spawners")
+					anyExecutor { sender, _ ->
+						val spawners = spawnerManager.spawnerData()
+						sender.sendMessage(spawners.size.toString())
+						var message = Component.text("All Spawners located: ", NamedTextColor.DARK_GREEN)
+						spawners.forEach {
+							val location = it.block.location
+							val teleportComp = Component.text("Teleport", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
+								.clickEvent(ClickEvent.suggestCommand("/teleport ${location.x} ${location.y} ${location.z}"))
+							message = message.append(
+								Component.newline()
+									.append(Component.text("${it.id} placed by ${it.placedBy.name}- "))
+									.append(teleportComp)
+							)
+						}
+						sender.sendMessage(message)
 					}
 				}
 				literalArgument("type") {
