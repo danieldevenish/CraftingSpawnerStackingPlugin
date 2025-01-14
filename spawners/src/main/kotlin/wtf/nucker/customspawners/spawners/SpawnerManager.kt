@@ -37,7 +37,7 @@ class SpawnerManager(
 	private val plugin: CustomSpawners,
 	private val storage: DataStorage,
 	private val boosterManager: BoosterManager,
-	config: SettingsConfig,
+	private val config: SettingsConfig,
 	private val messages: MessagesConfig
 ) : Listener {
 
@@ -212,7 +212,7 @@ class SpawnerManager(
 		}
 
 		event.isCancelled = true
-		val menu = SpawnerMenu(spawner, this, boosterManager, messages)
+		val menu = SpawnerMenu(spawner, this, boosterManager, config.menus.spawnerMenu, messages)
 		menu.show(event.player)
 	}
 

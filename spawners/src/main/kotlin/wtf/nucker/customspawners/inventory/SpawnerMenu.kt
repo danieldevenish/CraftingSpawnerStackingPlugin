@@ -14,6 +14,7 @@ import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig
+import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
@@ -25,12 +26,19 @@ import wtf.nucker.customspawners.util.InventoryFrameworkKt.toHolder
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+/* TODO:
+- items not updating
+- hologram item doesnt cancel clicks after being changed
+- some placeholders aren't working
+ */
+
 class SpawnerMenu(
 	private val spawner: Spawner,
 	private val spawnerManager: SpawnerManager,
 	private val boosterManager: BoosterManager,
-	private val messages: MessagesConfig)
-	: ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
+	config: SettingsConfig.MenusConfig.SpawnerMenuConfig,
+	private val messages: MessagesConfig
+) : ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
 
 	private companion object {
 		val HEAD_ITEM_SLOT = Slot.fromXY(4, 1)
@@ -52,22 +60,20 @@ class SpawnerMenu(
 		val headItem = settings.headItem
 		addSingleItem(headItem.toGuiItem(), HEAD_ITEM_SLOT)
 
-		val hologramToggleItem = ItemStack(Material.ENDER_EYE)
-		hologramToggleItem.editMeta {
-			it.itemName(Component.text("Toggle Hologram", NamedTextColor.DARK_AQUA))
-			it.lore(listOf(
-				Component.text("Click here to toggle the hologram of the spawner", NamedTextColor.GRAY)
-			))
-		}
-		addSingleItem(hologramToggleItem.toGuiItem {
+		addSingleItem((if(spawner.enableHologram) config.hologramEnabledItem else config.hologramDisabledItem).toGuiItem {
 			spawner.enableHologram = !spawner.enableHologram
 			spawnerManager.updateSpawner(spawner)
 			if(spawner.enableHologram) {
 				it.whoClicked.sendMessage(messages.hologramEnabled)
+				it.inventory.setItem(HOLOGRAM_TOGGLE_SLOT.getIndex(1), config.hologramEnabledItem)
 			} else {
 				it.whoClicked.sendMessage(messages.hologramDisabled)
+				it.inventory.setItem(HOLOGRAM_TOGGLE_SLOT.getIndex(1), config.hologramDisabledItem)
 			}
 		}, HOLOGRAM_TOGGLE_SLOT)
+		setOnGlobalClick {
+			if(it.slot == HOLOGRAM_TOGGLE_SLOT.getIndex(1)) it.isCancelled = true
+		}
 
 		val boosterItem = ItemStack(Material.EMERALD)
 		addSingleItem(boosterItem.toGuiItem(), BOOSTER_SLOT) {
@@ -91,19 +97,19 @@ class SpawnerMenu(
 			it.whoClicked.sendMessage(messages.boosterApplied.placeholder("booster", id))
 		}
 
-		val quantityItem = ItemStack(Material.PAPER)
+		val quantityItem = config.quantityItem
 		quantityItem.editMeta {
-			it.itemName(Component.text("Quantity: ${settings.spawnQuantity}", NamedTextColor.LIGHT_PURPLE))
-			it.lore(
-				settings.spawns
-					.map { spawner ->
-						(if(spawner.group != "") settings.groupChances[spawner.group]!! else spawner.chance) to spawner
-					}
-					.map { spawn ->
-						Component.text("${spawn.second.id} (${spawn.second.type}) - ${spawn.first}", NamedTextColor.DARK_GREEN)
-							.decoration(TextDecoration.ITALIC, false)
-					}
-			)
+			it.itemName(it.itemName().placeholder("spawn_quantity", settings.spawnQuantity))
+			val newLore = it.lore()?.map { line -> line.placeholder("spawn_quantity", settings.spawnQuantity) }?.toMutableList() ?: mutableListOf()
+			newLore.addAll(settings.spawns
+				.map { spawner ->
+					(if(spawner.group != "") settings.groupChances[spawner.group]!! else spawner.chance) to spawner
+				}
+				.map { spawn ->
+					Component.text("${spawn.second.id} (${spawn.second.type}) - ${spawn.first}", NamedTextColor.DARK_GREEN)
+						.decoration(TextDecoration.ITALIC, false)
+				})
+			it.lore(newLore)
 		}
 		addSingleItem(quantityItem.toGuiItem(), QUANTITY_ITEM_SLOT)
 
