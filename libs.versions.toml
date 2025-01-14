@@ -27,6 +27,7 @@ runtask = { module = "xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugi
 
 mysql = { module = "mysql:mysql-connector-java", version.ref = "mysql" }
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
+configurate-kotlin = { module = "org.spongepowered:configurate-extra-kotlin", version.ref = "configurate" }
 commandapi = { module = "dev.jorel:commandapi-bukkit-shade-mojang-mapped", version.ref = "commandapi" }
 commandapi-kotlin = { module = "dev.jorel:commandapi-bukkit-kotlin", version.ref = "commandapi" }
 inventoryFramework = { module = "com.github.stefvanschie.inventoryframework:IF", version.ref = "inventoryFramework" }

@@ -11,11 +11,12 @@ repositories {
 
 dependencies {
     implementation(libs.mysql)
-    implementation(libs.configurate.yaml)
 
     implementation(libs.commandapi)
     implementation(libs.commandapi.kotlin)
 
+    implementation(libs.configurate.yaml)
+    implementation(libs.configurate.kotlin)
     implementation(libs.inventoryFramework)
 
     compileOnly(libs.eco)
