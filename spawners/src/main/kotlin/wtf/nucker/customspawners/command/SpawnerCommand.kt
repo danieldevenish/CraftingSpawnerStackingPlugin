@@ -1,28 +1,35 @@
 package wtf.nucker.customspawners.command
 
 import dev.jorel.commandapi.kotlindsl.*
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
+import wtf.nucker.customspawners.config.MessagesConfig
+import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.SpawnerManager
+import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 
-class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, storage: DataStorage, boosterManager: BoosterManager) {
+class SpawnerCommand(
+	plugin: CustomSpawners,
+	spawnerManager: SpawnerManager,
+	storage: DataStorage,
+	infusionMenuConfig: SettingsConfig.MenusConfig.InfusionMenuConfig,
+	messages: MessagesConfig,
+	boosterManager: BoosterManager) {
 
 	init {
 		commandTree("spawners") {
 			playerExecutor { sender, _ ->
-				val menu = InfusionMenu(spawnerManager, storage)
+				val menu = InfusionMenu(spawnerManager, storage, infusionMenuConfig, messages)
 				menu.show(sender)
 			}
 
 			literalArgument("reload") {
 				anyExecutor { sender, _ ->
 					plugin.reloadConfigs()
-					sender.sendMessage(Component.text("Plugin reloaded", NamedTextColor.GREEN))
+					sender.sendMessage(messages.pluginReloaded)
 				}
 			}
 
@@ -32,11 +39,11 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 						anyExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
 							if(item == null) {
-								sender.sendMessage(Component.text("Unable to find spawner", NamedTextColor.RED))
+								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
 								return@anyExecutor
 							}
 							(args["target"] as Player).inventory.addItem(item)
-							sender.sendMessage(Component.text("Spawner has been added"))
+							sender.sendMessage(messages.spawnerAdded.placeholder("spawner", args["type"] as String))
 						}
 					}
 				}
@@ -51,7 +58,7 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 
 							val boosterConfig = boosterManager.getBooster(booster)
 							if(boosterConfig == null) {
-								sender.sendMessage(Component.text("Unable to find booster", NamedTextColor.RED))
+								sender.sendMessage(messages.unableToFindBooster.placeholder("booster", args["booster"] as String))
 								return@playerExecutor
 							}
 							target.inventory.addItem(boosterConfig.generateItem())
@@ -131,7 +138,7 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 							val target: Player = args["player"] as? Player ?: sender
 							val data = storage.retrievePlayerData(target)
 
-							sender.sendMessage(Component.text(data.fuel))
+							sender.sendMessage(messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name))
 						}
 					}
 				}
@@ -145,7 +152,7 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 
 								data.fuel = args["amount"] as Int
 								storage.updatePlayerData(target.uniqueId, data)
-								sender.sendMessage(Component.text("Updated!"))
+								sender.sendMessage(messages.updatedFuel.placeholder("fuel", args["amount"] as Int).placeholder("player", target.name))
 							}
 						}
 					}
@@ -157,11 +164,11 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
 							if(item == null) {
-								sender.sendMessage(Component.text("Unable to find item", NamedTextColor.RED))
+								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
-							sender.sendMessage(Component.text("Item has been added"))
+							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String))
 						}
 					}
 				}
@@ -170,11 +177,11 @@ class SpawnerCommand(plugin: CustomSpawners, spawnerManager: SpawnerManager, sto
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateSpawnerItem(args["type"] as String)
 							if(item == null) {
-								sender.sendMessage(Component.text("Unable to find item", NamedTextColor.RED))
+								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
-							sender.sendMessage(Component.text("Item has been added"))
+							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String))
 						}
 					}
 				}

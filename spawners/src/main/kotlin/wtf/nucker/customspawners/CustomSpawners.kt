@@ -6,6 +6,7 @@ import org.bukkit.plugin.java.JavaPlugin
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.command.SpawnerCommand
 import wtf.nucker.customspawners.config.ConfigManager
+import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.data.storage.SqlDataStorage
@@ -15,6 +16,7 @@ import wtf.nucker.customspawners.spawners.SpawnerManager
 class CustomSpawners : JavaPlugin() {
 
 	private lateinit var config: SettingsConfig
+	private lateinit var messages: MessagesConfig
 	private lateinit var storage: DataStorage
 
 	private lateinit var boosterManager: BoosterManager
@@ -30,6 +32,7 @@ class CustomSpawners : JavaPlugin() {
 
 	override fun onEnable() {
 		config = ConfigManager.loadConfig<SettingsConfig>("config.yml")
+		messages = ConfigManager.loadConfig<MessagesConfig>("messages.yml")
 
 		when(config.storage.type) {
 			"yaml" -> storage = YamlStorage()
@@ -38,7 +41,7 @@ class CustomSpawners : JavaPlugin() {
 		}
 
 		boosterManager = BoosterManager()
-		spawnerManager = SpawnerManager(this, storage, boosterManager, config)
+		spawnerManager = SpawnerManager(this, storage, boosterManager, config, messages)
 
 		commands()
 	}
@@ -49,7 +52,7 @@ class CustomSpawners : JavaPlugin() {
 
 	private fun commands() {
 		CommandAPI.onEnable()
-		SpawnerCommand(this, spawnerManager, storage, boosterManager)
+		SpawnerCommand(this, spawnerManager, storage, config.menus.infusionMenu, messages, boosterManager)
 	}
 
 	fun reloadConfigs() {

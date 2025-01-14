@@ -24,14 +24,22 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
+import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.SpawnerMenu
+import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 import kotlin.jvm.optionals.getOrNull
 
-class SpawnerManager(private val plugin: CustomSpawners, private val storage: DataStorage, private val boosterManager: BoosterManager, config: SettingsConfig) : Listener {
+class SpawnerManager(
+	private val plugin: CustomSpawners,
+	private val storage: DataStorage,
+	private val boosterManager: BoosterManager,
+	private val config: SettingsConfig,
+	private val messages: MessagesConfig
+) : Listener {
 
 	companion object {
 		val SPAWNER_NAMESPACE = NamespacedKey("customspawners", "spawner")
@@ -47,7 +55,7 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 				configs[it.type]!!,
 				it.location.block,
 				it.enableHologram,
-        it.stacking
+				it.stacking
 			)
 		}
 		.toMutableList()
@@ -198,12 +206,13 @@ class SpawnerManager(private val plugin: CustomSpawners, private val storage: Da
 					event.player.inventory.setItemInMainHand(null)
 				}
 				spawner.stackAmount++
+				event.player.sendMessage(messages.spawnerStacked.placeholder("spawner", spawner.id).placeholder("stacked_amount", spawner.stackAmount))
 			}
 			return
 		}
 
 		event.isCancelled = true
-		val menu = SpawnerMenu(spawner, this, boosterManager)
+		val menu = SpawnerMenu(spawner, this, boosterManager, config.menus.spawnerMenu, messages)
 		menu.show(event.player)
 	}
 

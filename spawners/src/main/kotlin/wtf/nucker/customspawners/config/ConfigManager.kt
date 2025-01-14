@@ -1,7 +1,7 @@
 package wtf.nucker.customspawners.config
 
 import org.bukkit.Bukkit
-import org.spongepowered.configurate.ConfigurationNode
+import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
@@ -13,7 +13,6 @@ object ConfigManager {
 	const val FOLDER_NAME = "CustomSpawners"
 
 	private val serializers: TypeSerializerCollection = TypeSerializerCollection.builder()
-		.register(ComponentAdapter())
 		.register(LocationAdapter())
 		.register(EnchantmentAdapter())
 		.register(ItemStackAdapter())
@@ -31,7 +30,7 @@ object ConfigManager {
 	fun <T : Any> reloadConfig(name: String, configClass: T, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)) {
 		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
 
-		val node: ConfigurationNode = loader.load()
+		val node: CommentedConfigurationNode = loader.load()
 
 		node.set(configClass::class.java, configClass)
 		loader.save(node)
@@ -43,6 +42,7 @@ object ConfigManager {
 			it.shouldCopyDefaults(true)
 			it.serializers { builder ->
 				builder.registerAll(serializers)
+				builder.registerExact(ComponentSerializer())
 			}
 		}
 		.indent(4)
