@@ -93,11 +93,11 @@ data class SettingsConfig(
 //					it.addItemFlags(ItemFlag.HIDE_ENCHANTS)
 //				}
 //			},
-//			val quantityItem: ItemStack = ItemStack(Material.PAPER).apply {
-//				editMeta {
-//					it.itemName(Component.text("Quantity: %spawn_quantity%", NamedTextColor.LIGHT_PURPLE))
-//				}
-//			},
+			val quantityItem: ItemStack = ItemStack(Material.PAPER).apply {
+				editMeta {
+					it.itemName(Component.text("Quantity: %spawn_quantity%", NamedTextColor.LIGHT_PURPLE))
+				}
+			},
 		)
 	}
 }
