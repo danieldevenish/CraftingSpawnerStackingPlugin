@@ -12,12 +12,13 @@ import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
+import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
 
 class SpawnerCommand(
 	plugin: CustomSpawners,
-	spawnerManager: SpawnerManager,
+	private val spawnerManager: SpawnerManager,
 	storage: DataStorage,
 	infusionMenuConfig: SettingsConfig.MenusConfig.InfusionMenuConfig,
 	messages: MessagesConfig,
@@ -42,8 +43,13 @@ class SpawnerCommand(
 					stringArgument("type") {
 						anyExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
-							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
+							if (item == null) {
+								sender.sendMessage(
+									messages.unableToFindSpawner.placeholder(
+										"spawner",
+										args["type"] as String
+									)
+								)
 								return@anyExecutor
 							}
 							(args["target"] as Player).inventory.addItem(item)
@@ -61,8 +67,13 @@ class SpawnerCommand(
 							val target = args["target"] as? Player ?: sender
 
 							val boosterConfig = boosterManager.getBooster(booster)
-							if(boosterConfig == null) {
-								sender.sendMessage(messages.unableToFindBooster.placeholder("booster", args["booster"] as String))
+							if (boosterConfig == null) {
+								sender.sendMessage(
+									messages.unableToFindBooster.placeholder(
+										"booster",
+										args["booster"] as String
+									)
+								)
 								return@playerExecutor
 							}
 							target.inventory.addItem(boosterConfig.generateItem())
@@ -123,20 +134,7 @@ class SpawnerCommand(
 
 				literalArgument("all") {
 					anyExecutor { sender, _ ->
-						val spawners = spawnerManager.spawnerData()
-						sender.sendMessage(spawners.size.toString())
-						var message = Component.text("All Spawners located: ", NamedTextColor.DARK_GREEN)
-						spawners.forEach {
-							val location = it.block.location
-							val teleportComp = Component.text("Teleport", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
-								.clickEvent(ClickEvent.suggestCommand("/teleport ${location.x} ${location.y} ${location.z}"))
-							message = message.append(
-								Component.newline()
-									.append(Component.text("${it.id} placed by ${it.placedBy.name}- "))
-									.append(teleportComp)
-							)
-						}
-						sender.sendMessage(message)
+						sender.sendMessage(locateSpawnersToComponent())
 					}
 				}
 				literalArgument("type") {
@@ -155,7 +153,9 @@ class SpawnerCommand(
 							val target: Player = args["player"] as? Player ?: sender
 							val data = storage.retrievePlayerData(target)
 
-							sender.sendMessage(messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name))
+							sender.sendMessage(
+								messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name)
+							)
 						}
 					}
 				}
@@ -169,7 +169,10 @@ class SpawnerCommand(
 
 								data.fuel = args["amount"] as Int
 								storage.updatePlayerData(target.uniqueId, data)
-								sender.sendMessage(messages.updatedFuel.placeholder("fuel", args["amount"] as Int).placeholder("player", target.name))
+								sender.sendMessage(
+									messages.updatedFuel.placeholder("fuel", args["amount"] as Int)
+										.placeholder("player", target.name)
+								)
 							}
 						}
 					}
@@ -180,8 +183,13 @@ class SpawnerCommand(
 					stringArgument("type") {
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
-							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
+							if (item == null) {
+								sender.sendMessage(
+									messages.unableToFindSpawner.placeholder(
+										"spawner",
+										args["type"] as String
+									)
+								)
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
@@ -193,8 +201,13 @@ class SpawnerCommand(
 					stringArgument("type") {
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateSpawnerItem(args["type"] as String)
-							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
+							if (item == null) {
+								sender.sendMessage(
+									messages.unableToFindSpawner.placeholder(
+										"spawner",
+										args["type"] as String
+									)
+								)
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
@@ -204,5 +217,23 @@ class SpawnerCommand(
 				}
 			}
 		}
+	}
+
+	private fun locateSpawnersToComponent(filter: (Spawner) -> Boolean = { true }): Component {
+		val spawners = spawnerManager.spawnerData()
+		var message = Component.text("All Spawners located: ", NamedTextColor.DARK_GREEN)
+		spawners
+			.filter(filter)
+			.forEach {
+				val location = it.block.location
+				val teleportComp = Component.text("Teleport", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
+					.clickEvent(ClickEvent.suggestCommand("/teleport ${location.x} ${location.y} ${location.z}"))
+				message = message.append(
+					Component.newline()
+						.append(Component.text("${it.id} placed by ${it.placedBy.name}- "))
+						.append(teleportComp)
+				)
+			}
+		return message
 	}
 }
