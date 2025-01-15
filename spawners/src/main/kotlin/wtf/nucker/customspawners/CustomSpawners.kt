@@ -2,6 +2,7 @@ package wtf.nucker.customspawners
 
 import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIBukkitConfig
+import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.command.SpawnerCommand
@@ -11,6 +12,7 @@ import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.data.storage.SqlDataStorage
 import wtf.nucker.customspawners.data.storage.YamlStorage
+import wtf.nucker.customspawners.papi.SpawnerPAPIExpansion
 import wtf.nucker.customspawners.spawners.SpawnerManager
 
 class CustomSpawners : JavaPlugin() {
@@ -38,6 +40,10 @@ class CustomSpawners : JavaPlugin() {
 			"yaml" -> storage = YamlStorage()
 			"mysql" -> storage = SqlDataStorage(config.storage)
 			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
+		}
+
+		if(Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+			SpawnerPAPIExpansion(this).register()
 		}
 
 		boosterManager = BoosterManager()
