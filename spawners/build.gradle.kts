@@ -19,7 +19,7 @@ dependencies {
     implementation(libs.configurate.yaml)
     implementation(libs.configurate.kotlin)
     implementation(libs.inventoryFramework)
-    implementation(libs.placeholderapi)
+    compileOnly(libs.placeholderapi)
 
     compileOnly(libs.eco)
     compileOnly(libs.eco.armor)

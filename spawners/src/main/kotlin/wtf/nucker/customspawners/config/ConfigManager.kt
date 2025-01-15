@@ -1,5 +1,6 @@
 package wtf.nucker.customspawners.config
 
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.kotlin.extensions.get
@@ -18,6 +19,7 @@ object ConfigManager {
 		.register(LocationAdapter())
 		.register(EnchantmentAdapter())
 		.register(ItemStackAdapter())
+		.register(Component::class.java, ComponentSerializer())
 		.build()
 
 	inline fun <reified T : Any> loadConfig(name: String, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)): T {
@@ -44,7 +46,6 @@ object ConfigManager {
 			it.shouldCopyDefaults(true)
 			it.serializers { builder ->
 				builder.registerAll(serializers)
-				builder.registerExact(ComponentSerializer())
 				builder.registerAnnotatedObjects(objectMapperFactory())
 			}
 		}

@@ -3,11 +3,8 @@ package wtf.nucker.customspawners.util
 import me.clip.placeholderapi.PlaceholderAPI
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
-import net.kyori.adventure.text.minimessage.tag.Tag
-import net.kyori.adventure.text.minimessage.tag.resolver.ArgumentQueue
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 import org.bukkit.Bukkit
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
 
@@ -24,15 +21,11 @@ object ComponentsKt {
 
 	fun Component.placeholderAPI(player: Player): Component {
 		if(Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-			val minimessage = MiniMessage.miniMessage().serialize(this)
-			return MiniMessage.miniMessage().deserialize(minimessage, TagResolver.resolver("papi") { argumentQueue: ArgumentQueue, _ ->
-				val papiPlaceholder = argumentQueue.popOr("papi tag requires an argument").value()
-				val parsedPlaceholder = PlaceholderAPI.setPlaceholders(player, "%$papiPlaceholder%")
-
-				val componentPlaceholder: Component =
-					LegacyComponentSerializer.legacySection().deserialize(parsedPlaceholder)
-				Tag.selfClosingInserting(componentPlaceholder)
-			})
+			val miniMessage = MiniMessage.miniMessage()
+			val text = PlaceholderAPI.setPlaceholders(player, miniMessage.serialize(this))
+			return miniMessage.deserialize(text)
 		} else return this
 	}
+
+	fun Component.placeholderAPI(sender: CommandSender) = if(sender is Player) placeholderAPI(sender) else this
 }
