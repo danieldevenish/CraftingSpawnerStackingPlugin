@@ -5,6 +5,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
+import org.bukkit.World
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
@@ -15,6 +16,7 @@ import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
+import wtf.nucker.customspawners.util.CuboidArea
 
 class SpawnerCommand(
 	plugin: CustomSpawners,
@@ -87,13 +89,18 @@ class SpawnerCommand(
 					playerArgument("target") {
 						literalArgument("all") {
 							anyExecutor { sender, args ->
-								sender.sendMessage("no spawners")
+								val target: Player by args
+								sender.sendMessage(locateSpawnersToComponent { it.placedBy.uniqueId == target.uniqueId })
 							}
 						}
 						literalArgument("type") {
 							stringArgument("type") {
 								anyExecutor { sender, args ->
-									sender.sendMessage("no spawners")
+									val type: String by args
+									val target: Player by args
+									sender.sendMessage(locateSpawnersToComponent {
+										it.placedBy.uniqueId == target.uniqueId && it.id == type
+									})
 								}
 							}
 						}
@@ -104,13 +111,18 @@ class SpawnerCommand(
 					worldArgument("world") {
 						literalArgument("all") {
 							anyExecutor { sender, args ->
-								sender.sendMessage("no spawners")
+								val world: World by args
+								sender.sendMessage(locateSpawnersToComponent { it.block.world.name == world.name })
 							}
 						}
 						literalArgument("type") {
 							stringArgument("type") {
 								anyExecutor { sender, args ->
-									sender.sendMessage("no spawners")
+									val world: World by args
+									val type: String by args
+									sender.sendMessage(locateSpawnersToComponent {
+										it.block.world.name == world.name && it.id == type
+									})
 								}
 							}
 						}
@@ -119,14 +131,17 @@ class SpawnerCommand(
 
 				literalArgument("near") {
 					literalArgument("all") {
-						anyExecutor { sender, args ->
-							sender.sendMessage("no spawners")
+						playerExecutor { sender, args ->
+							val area = CuboidArea.createCuboidFromCenter(sender.location, 15, 15, 15)
+							sender.sendMessage(locateSpawnersToComponent { it.block.location in area })
 						}
 					}
 					literalArgument("type") {
 						stringArgument("type") {
-							anyExecutor { sender, args ->
-								sender.sendMessage("no spawners")
+							playerExecutor { sender, args ->
+								val area = CuboidArea.createCuboidFromCenter(sender.location, 15, 15, 15)
+								val type: String by args
+								sender.sendMessage(locateSpawnersToComponent { it.block.location in area && it.id == type })
 							}
 						}
 					}
@@ -140,7 +155,8 @@ class SpawnerCommand(
 				literalArgument("type") {
 					stringArgument("type") {
 						anyExecutor { sender, args ->
-							sender.sendMessage("no spawners")
+							val type: String by args
+							sender.sendMessage(locateSpawnersToComponent { it.id == type })
 						}
 					}
 				}
@@ -224,7 +240,7 @@ class SpawnerCommand(
 		var message = Component.text("All Spawners located: ", NamedTextColor.DARK_GREEN)
 		spawners
 			.filter(filter)
-			.forEach {
+			.onEach {
 				val location = it.block.location
 				val teleportComp = Component.text("Teleport", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
 					.clickEvent(ClickEvent.suggestCommand("/teleport ${location.x} ${location.y} ${location.z}"))
@@ -234,6 +250,7 @@ class SpawnerCommand(
 						.append(teleportComp)
 				)
 			}
+			.also { if(it.isEmpty()) return@locateSpawnersToComponent Component.text("No spawners found", NamedTextColor.RED) }
 		return message
 	}
 }
