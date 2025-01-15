@@ -3,11 +3,10 @@ package wtf.nucker.customspawners.papi
 import me.clip.placeholderapi.expansion.PlaceholderExpansion
 import org.bukkit.OfflinePlayer
 import wtf.nucker.customspawners.CustomSpawners
-import wtf.nucker.customspawners.command.Placeholder
 
 class SpawnerPAPIExpansion(private val plugin: CustomSpawners) : PlaceholderExpansion() {
 
-	private val placeholders: Map<String, Placeholder> = mapOf(
+	private val placeholders: List<Placeholder> = listOf(
 
 	)
 
@@ -20,7 +19,7 @@ class SpawnerPAPIExpansion(private val plugin: CustomSpawners) : PlaceholderExpa
 	override fun persist(): Boolean = true
 
 	override fun onRequest(player: OfflinePlayer?, params: String): String? {
-		val placeholder = placeholders[params.lowercase()] ?: return null
+		val placeholder = placeholders.firstOrNull { it.match(player, params) } ?: return null
 		return placeholder.parse(player)
 	}
 }
