@@ -1,6 +1,11 @@
 package wtf.nucker.customspawners.command
 
 import dev.jorel.commandapi.kotlindsl.*
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
+import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextDecoration
+import org.bukkit.World
 import org.bukkit.entity.Player
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
@@ -8,12 +13,14 @@ import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
+import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
+import wtf.nucker.customspawners.util.CuboidArea
 
 class SpawnerCommand(
 	plugin: CustomSpawners,
-	spawnerManager: SpawnerManager,
+	private val spawnerManager: SpawnerManager,
 	storage: DataStorage,
 	infusionMenuConfig: SettingsConfig.MenusConfig.InfusionMenuConfig,
 	messages: MessagesConfig,
@@ -38,8 +45,13 @@ class SpawnerCommand(
 					stringArgument("type") {
 						anyExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
-							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
+							if (item == null) {
+								sender.sendMessage(
+									messages.unableToFindSpawner.placeholder(
+										"spawner",
+										args["type"] as String
+									)
+								)
 								return@anyExecutor
 							}
 							(args["target"] as Player).inventory.addItem(item)
@@ -57,8 +69,13 @@ class SpawnerCommand(
 							val target = args["target"] as? Player ?: sender
 
 							val boosterConfig = boosterManager.getBooster(booster)
-							if(boosterConfig == null) {
-								sender.sendMessage(messages.unableToFindBooster.placeholder("booster", args["booster"] as String))
+							if (boosterConfig == null) {
+								sender.sendMessage(
+									messages.unableToFindBooster.placeholder(
+										"booster",
+										args["booster"] as String
+									)
+								)
 								return@playerExecutor
 							}
 							target.inventory.addItem(boosterConfig.generateItem())
@@ -72,13 +89,18 @@ class SpawnerCommand(
 					playerArgument("target") {
 						literalArgument("all") {
 							anyExecutor { sender, args ->
-								sender.sendMessage("no spawners")
+								val target: Player by args
+								sender.sendMessage(locateSpawnersToComponent { it.placedBy.uniqueId == target.uniqueId })
 							}
 						}
 						literalArgument("type") {
 							stringArgument("type") {
 								anyExecutor { sender, args ->
-									sender.sendMessage("no spawners")
+									val type: String by args
+									val target: Player by args
+									sender.sendMessage(locateSpawnersToComponent {
+										it.placedBy.uniqueId == target.uniqueId && it.id == type
+									})
 								}
 							}
 						}
@@ -89,13 +111,18 @@ class SpawnerCommand(
 					worldArgument("world") {
 						literalArgument("all") {
 							anyExecutor { sender, args ->
-								sender.sendMessage("no spawners")
+								val world: World by args
+								sender.sendMessage(locateSpawnersToComponent { it.block.world.name == world.name })
 							}
 						}
 						literalArgument("type") {
 							stringArgument("type") {
 								anyExecutor { sender, args ->
-									sender.sendMessage("no spawners")
+									val world: World by args
+									val type: String by args
+									sender.sendMessage(locateSpawnersToComponent {
+										it.block.world.name == world.name && it.id == type
+									})
 								}
 							}
 						}
@@ -104,28 +131,32 @@ class SpawnerCommand(
 
 				literalArgument("near") {
 					literalArgument("all") {
-						anyExecutor { sender, args ->
-							sender.sendMessage("no spawners")
+						playerExecutor { sender, args ->
+							val area = CuboidArea.createCuboidFromCenter(sender.location, 15, 15, 15)
+							sender.sendMessage(locateSpawnersToComponent { it.block.location in area })
 						}
 					}
 					literalArgument("type") {
 						stringArgument("type") {
-							anyExecutor { sender, args ->
-								sender.sendMessage("no spawners")
+							playerExecutor { sender, args ->
+								val area = CuboidArea.createCuboidFromCenter(sender.location, 15, 15, 15)
+								val type: String by args
+								sender.sendMessage(locateSpawnersToComponent { it.block.location in area && it.id == type })
 							}
 						}
 					}
 				}
 
 				literalArgument("all") {
-					anyExecutor { sender, args ->
-						sender.sendMessage("no spawners")
+					anyExecutor { sender, _ ->
+						sender.sendMessage(locateSpawnersToComponent())
 					}
 				}
 				literalArgument("type") {
 					stringArgument("type") {
 						anyExecutor { sender, args ->
-							sender.sendMessage("no spawners")
+							val type: String by args
+							sender.sendMessage(locateSpawnersToComponent { it.id == type })
 						}
 					}
 				}
@@ -138,7 +169,9 @@ class SpawnerCommand(
 							val target: Player = args["player"] as? Player ?: sender
 							val data = storage.retrievePlayerData(target)
 
-							sender.sendMessage(messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name))
+							sender.sendMessage(
+								messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name)
+							)
 						}
 					}
 				}
@@ -152,7 +185,10 @@ class SpawnerCommand(
 
 								data.fuel = args["amount"] as Int
 								storage.updatePlayerData(target.uniqueId, data)
-								sender.sendMessage(messages.updatedFuel.placeholder("fuel", args["amount"] as Int).placeholder("player", target.name))
+								sender.sendMessage(
+									messages.updatedFuel.placeholder("fuel", args["amount"] as Int)
+										.placeholder("player", target.name)
+								)
 							}
 						}
 					}
@@ -163,8 +199,13 @@ class SpawnerCommand(
 					stringArgument("type") {
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateUninfusedSpawnerItem(args["type"] as String)
-							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
+							if (item == null) {
+								sender.sendMessage(
+									messages.unableToFindSpawner.placeholder(
+										"spawner",
+										args["type"] as String
+									)
+								)
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
@@ -176,8 +217,13 @@ class SpawnerCommand(
 					stringArgument("type") {
 						playerExecutor { sender, args ->
 							val item = spawnerManager.generateSpawnerItem(args["type"] as String)
-							if(item == null) {
-								sender.sendMessage(messages.unableToFindSpawner.placeholder("spawner", args["type"] as String))
+							if (item == null) {
+								sender.sendMessage(
+									messages.unableToFindSpawner.placeholder(
+										"spawner",
+										args["type"] as String
+									)
+								)
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
@@ -187,5 +233,24 @@ class SpawnerCommand(
 				}
 			}
 		}
+	}
+
+	private fun locateSpawnersToComponent(filter: (Spawner) -> Boolean = { true }): Component {
+		val spawners = spawnerManager.spawnerData()
+		var message = Component.text("All Spawners located: ", NamedTextColor.DARK_GREEN)
+		spawners
+			.filter(filter)
+			.onEach {
+				val location = it.block.location
+				val teleportComp = Component.text("Teleport", NamedTextColor.GREEN).decorate(TextDecoration.BOLD)
+					.clickEvent(ClickEvent.suggestCommand("/teleport ${location.x} ${location.y} ${location.z}"))
+				message = message.append(
+					Component.newline()
+						.append(Component.text("${it.id} placed by ${it.placedBy.name}- "))
+						.append(teleportComp)
+				)
+			}
+			.also { if(it.isEmpty()) return@locateSpawnersToComponent Component.text("No spawners found", NamedTextColor.RED) }
+		return message
 	}
 }

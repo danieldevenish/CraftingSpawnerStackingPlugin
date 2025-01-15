@@ -54,6 +54,7 @@ class SpawnerManager(
 				it.type,
 				configs[it.type]!!,
 				it.location.block,
+				Bukkit.getOfflinePlayer(it.placedBy),
 				it.enableHologram,
 				it.stacking
 			)
@@ -70,6 +71,8 @@ class SpawnerManager(
 			execution.get()
 		}, 0L, config.taskFrequency * 20)
 	}
+
+	fun spawnerData(): List<Spawner> = spawners
 
 	fun generateSpawnerItem(name: String): ItemStack? {
 		if(configs[name] == null) return null
@@ -101,7 +104,7 @@ class SpawnerManager(
 
 	fun updateSpawner(spawner: Spawner) {
 		storage.removeSpawnerData(spawner.block.location)
-		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.stackAmount, spawner.enableHologram))
+		storage.addSpawnerData(SpawnerData(spawner.block.location, spawner.id, spawner.placedBy.uniqueId, spawner.stackAmount, spawner.enableHologram))
 	}
 
 	@EventHandler
@@ -146,9 +149,9 @@ class SpawnerManager(
 		}
 		spawnerState.update()
 
-		val data = SpawnerData(event.block.location, type)
+		val data = SpawnerData(event.block.location, type, event.player.uniqueId)
 		storage.addSpawnerData(data)
-		spawners.add(Spawner(type, config, event.block, true, 1))
+		spawners.add(Spawner(type, config, event.block, event.player, true, 1))
 	}
 
 	@EventHandler

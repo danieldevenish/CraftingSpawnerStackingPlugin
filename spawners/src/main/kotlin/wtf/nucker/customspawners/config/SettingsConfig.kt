@@ -11,6 +11,7 @@ import org.spongepowered.configurate.objectmapping.meta.Comment
 data class SettingsConfig(
 	val storage: StorageSettings = StorageSettings(),
 	val taskFrequency: Long = 1L,
+	val nearbyRange: Int = 15,
 	val menus: MenusConfig = MenusConfig(),
 ) {
 	@ConfigSerializable

@@ -9,6 +9,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
 import org.bukkit.Bukkit
 import org.bukkit.Material
+import org.bukkit.OfflinePlayer
 import org.bukkit.block.Block
 import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
@@ -23,7 +24,7 @@ import wtf.nucker.customspawners.util.WeightedRandomPicker
 import kotlin.math.round
 import kotlin.time.Duration.Companion.seconds
 
-class Spawner(val id: String, settings: SpawnerConfig, val block: Block, enableHologram: Boolean, stacking: Int) {
+class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val placedBy: OfflinePlayer, enableHologram: Boolean, stacking: Int) {
 
 	var lastTrigger: Long = -1
 		private set
