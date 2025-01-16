@@ -36,9 +36,9 @@ class CustomSpawners : JavaPlugin() {
 		config = ConfigManager.loadConfig<SettingsConfig>("config.yml")
 		messages = ConfigManager.loadConfig<MessagesConfig>("messages.yml")
 
-		when(config.storage.type) {
-			"yaml" -> storage = YamlStorage()
-			"mysql" -> storage = SqlDataStorage(config.storage)
+		storage = when(config.storage.type) {
+			"yaml" -> YamlStorage()
+			"mysql" -> SqlDataStorage(config.storage)
 			else -> throw IllegalArgumentException("Unable to find data storage type ${config.storage.type}")
 		}
 
