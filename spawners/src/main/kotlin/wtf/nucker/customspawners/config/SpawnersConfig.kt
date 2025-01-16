@@ -22,7 +22,6 @@ data class SpawnerConfig(
 	@Comment("Leave lists empty for no condition checks")
 	val conditions: SpawnConditions = SpawnConditions(),
 	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
-	val paperItem: ItemStack = ItemStack(Material.PAPER),
 	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD),
 	val infusionSettings: Optional<InfusionSettings> = Optional.empty(),
 ) {
