@@ -1,9 +1,9 @@
 package wtf.nucker.customspawners.spawners
 
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
-import org.bukkit.Material
 import org.bukkit.entity.EntityType
-import org.bukkit.inventory.ItemStack
 import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.SpawnerConfig
 import java.nio.file.Files
@@ -27,32 +27,28 @@ class SpawnerConfigsManager {
 			.filter { it.isAlive }
 			.filter { SPAWNER_FOLDER.resolve("vanilla-${it.name.lowercase()}.yml").notExists() }
 			.forEach {
-				val item = ItemStack(Material.PLAYER_HEAD)
+				val spawns: MutableList<SpawnerConfig.SpawnConfig> = mutableListOf(
+					SpawnerConfig.SpawnConfig(
+						id = it.name,
+						chance = 0.25
+					)
+				)
+				for (i in 2..4) {
+					repeat(i) { _ ->
+						spawns.add(SpawnerConfig.SpawnConfig(
+							id = it.name,
+							group = "in$i"
+						))
+					}
+				}
 				val config = SpawnerConfig(
 					SpawnerConfig.SpawnAreaConfig(blocksAbove = 3, blocksAround = 9),
 					maxMobs = 0,
 					stackable = false,
-					spawns = listOf(
-						SpawnerConfig.SpawnConfig(
-							id = it.name,
-							chance = 0.25
-						),
-						SpawnerConfig.SpawnConfig(
-							id = it.name,
-							group = "in2"
-						),
-						SpawnerConfig.SpawnConfig(
-							id = it.name,
-							group = "in3"
-						),
-						SpawnerConfig.SpawnConfig(
-							id = it.name,
-							group = "in4"
-						),
-					),
+					spawns = spawns,
 					groupChances = listOf("in2", "in3", "in4").associateWith { 0.25 },
 					conditions = SpawnerConfig.SpawnConditions(yRanges = emptyList()),
-					paperItem = item,
+					hologramText = listOf(Component.text("${it.name} spawner", NamedTextColor.LIGHT_PURPLE)),
 					infusionSettings = Optional.empty()
 				)
 				val loader =

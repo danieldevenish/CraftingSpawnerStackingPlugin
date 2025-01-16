@@ -14,7 +14,6 @@ import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig
-import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
@@ -37,7 +36,6 @@ class SpawnerMenu(
 	private val spawner: Spawner,
 	private val spawnerManager: SpawnerManager,
 	private val boosterManager: BoosterManager,
-	config: SettingsConfig.MenusConfig.SpawnerMenuConfig,
 	private val messages: MessagesConfig
 ) : ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
 
@@ -61,20 +59,23 @@ class SpawnerMenu(
 		val headItem = settings.headItem
 		addSingleItem(headItem.toGuiItem(), HEAD_ITEM_SLOT)
 
-		addSingleItem((if(spawner.enableHologram) config.hologramEnabledItem else config.hologramDisabledItem).toGuiItem {
+		val hologramToggleItem = ItemStack(Material.ENDER_EYE)
+		hologramToggleItem.editMeta {
+			it.itemName(Component.text("Toggle Hologram", NamedTextColor.DARK_AQUA))
+			it.lore(listOf(
+				Component.text("Click here to toggle the hologram of the spawner", NamedTextColor.GRAY)
+			))
+		}
+		addSingleItem(hologramToggleItem.toGuiItem {
 			spawner.enableHologram = !spawner.enableHologram
 			spawnerManager.updateSpawner(spawner)
 			if(spawner.enableHologram) {
-				it.whoClicked.sendMessage(messages.hologramEnabled.placeholderAPI(it.whoClicked))
-				it.inventory.setItem(HOLOGRAM_TOGGLE_SLOT.getIndex(1), config.hologramEnabledItem)
+				it.whoClicked.sendMessage(Component.text("Hologram enabled", NamedTextColor.GREEN))
 			} else {
-				it.whoClicked.sendMessage(messages.hologramDisabled.placeholderAPI(it.whoClicked))
-				it.inventory.setItem(HOLOGRAM_TOGGLE_SLOT.getIndex(1), config.hologramDisabledItem)
+				it.whoClicked.sendMessage(Component.text("Hologram disabled", NamedTextColor.RED))
 			}
 		}, HOLOGRAM_TOGGLE_SLOT)
-		setOnGlobalClick {
-			if(it.slot == HOLOGRAM_TOGGLE_SLOT.getIndex(1)) it.isCancelled = true
-		}
+
 
 		val boosterItem = ItemStack(Material.EMERALD)
 		addSingleItem(boosterItem.toGuiItem(), BOOSTER_SLOT) {
@@ -98,18 +99,10 @@ class SpawnerMenu(
 			it.whoClicked.sendMessage(messages.boosterApplied.placeholder("booster", id).placeholderAPI(it.whoClicked))
 		}
 
-		val quantityItem = config.quantityItem
+		val quantityItem = spawner.settings.quantityItem
 		quantityItem.editMeta {
 			it.itemName(it.itemName().placeholder("spawn_quantity", settings.spawnQuantity))
 			val newLore = it.lore()?.map { line -> line.placeholder("spawn_quantity", settings.spawnQuantity) }?.toMutableList() ?: mutableListOf()
-			newLore.addAll(settings.spawns
-				.map { spawner ->
-					(if(spawner.group != "") settings.groupChances[spawner.group]!! else spawner.chance) to spawner
-				}
-				.map { spawn ->
-					Component.text("${spawn.second.id} (${spawn.second.type}) - ${spawn.first}", NamedTextColor.DARK_GREEN)
-						.decoration(TextDecoration.ITALIC, false)
-				})
 			it.lore(newLore)
 		}
 		addSingleItem(quantityItem.toGuiItem(), QUANTITY_ITEM_SLOT)

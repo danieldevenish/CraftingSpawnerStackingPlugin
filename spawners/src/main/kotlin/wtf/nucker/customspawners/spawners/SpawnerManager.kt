@@ -202,6 +202,8 @@ class SpawnerManager(
 			val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
 
 			if(type == spawner.id) {
+				if(!spawner.settings.stackable) return
+				if(spawner.stackAmount >= spawner.settings.maxStack) return
 				event.isCancelled = true
 
 				if(item.amount > 1) {
@@ -220,7 +222,7 @@ class SpawnerManager(
 		}
 
 		event.isCancelled = true
-		val menu = SpawnerMenu(spawner, this, boosterManager, config.menus.spawnerMenu, messages)
+		val menu = SpawnerMenu(spawner, this, boosterManager, messages)
 		menu.show(event.player)
 	}
 
