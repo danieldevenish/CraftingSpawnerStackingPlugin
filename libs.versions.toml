@@ -10,6 +10,7 @@ mysql = "8.0.33"
 configurate = "4.1.2"
 commandapi = "9.7.0"
 inventoryFramework = "0.10.19"
+placeholderapi = "2.11.6"
 
 eco = "6.74.5"
 ecoarmor = "8.71.2"
@@ -31,6 +32,7 @@ configurate-kotlin = { module = "org.spongepowered:configurate-extra-kotlin", ve
 commandapi = { module = "dev.jorel:commandapi-bukkit-shade-mojang-mapped", version.ref = "commandapi" }
 commandapi-kotlin = { module = "dev.jorel:commandapi-bukkit-kotlin", version.ref = "commandapi" }
 inventoryFramework = { module = "com.github.stefvanschie.inventoryframework:IF", version.ref = "inventoryFramework" }
+placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
 
 eco = { module = "com.willfp:eco", version.ref = "eco" }
 eco-armor = { module = "com.willfp:EcoArmor", version.ref= "ecoarmor" }

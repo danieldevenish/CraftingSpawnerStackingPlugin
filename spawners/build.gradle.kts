@@ -5,6 +5,7 @@ plugins {
 }
 
 repositories {
+    maven("https://repo.extendedclip.com/releases/")
     maven("https://repo.auxilor.io/repository/maven-public/")
     maven("https://mvn.lumine.io/repository/maven-public/")
 }
@@ -18,6 +19,7 @@ dependencies {
     implementation(libs.configurate.yaml)
     implementation(libs.configurate.kotlin)
     implementation(libs.inventoryFramework)
+    compileOnly(libs.placeholderapi)
 
     compileOnly(libs.eco)
     compileOnly(libs.eco.armor)
@@ -35,6 +37,10 @@ paper {
     name = "CustomSpawners"
     main = "wtf.nucker.customspawners.CustomSpawners"
     serverDependencies {
+        register("PlaceholderAPI") {
+            required = false
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+        }
         register("eco") {
             required = false
             load = PaperPluginDescription.RelativeLoadOrder.BEFORE

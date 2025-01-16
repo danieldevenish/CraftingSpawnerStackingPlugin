@@ -18,6 +18,7 @@ import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
+import wtf.nucker.customspawners.util.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.getIndex
@@ -64,10 +65,10 @@ class SpawnerMenu(
 			spawner.enableHologram = !spawner.enableHologram
 			spawnerManager.updateSpawner(spawner)
 			if(spawner.enableHologram) {
-				it.whoClicked.sendMessage(messages.hologramEnabled)
+				it.whoClicked.sendMessage(messages.hologramEnabled.placeholderAPI(it.whoClicked))
 				it.inventory.setItem(HOLOGRAM_TOGGLE_SLOT.getIndex(1), config.hologramEnabledItem)
 			} else {
-				it.whoClicked.sendMessage(messages.hologramDisabled)
+				it.whoClicked.sendMessage(messages.hologramDisabled.placeholderAPI(it.whoClicked))
 				it.inventory.setItem(HOLOGRAM_TOGGLE_SLOT.getIndex(1), config.hologramDisabledItem)
 			}
 		}, HOLOGRAM_TOGGLE_SLOT)
@@ -82,7 +83,7 @@ class SpawnerMenu(
 			val id = item.itemMeta!!.persistentDataContainer.get(Booster.BOOSTER_NAMESPACE, PersistentDataType.STRING)!!
 
 			if(spawner.booster != null && (System.currentTimeMillis() - spawner.boosterSet).milliseconds.inWholeSeconds < spawner.booster!!.duration) {
-				it.whoClicked.sendMessage(messages.boosterAlreadyActive.placeholder("booster", id))
+				it.whoClicked.sendMessage(messages.boosterAlreadyActive.placeholder("booster", id).placeholderAPI(it.whoClicked))
 				return@addSingleItem
 			}
 			// Booster either doesn't exist or has expired
@@ -94,7 +95,7 @@ class SpawnerMenu(
 			} else {
 				it.setCursor(null)
 			}
-			it.whoClicked.sendMessage(messages.boosterApplied.placeholder("booster", id))
+			it.whoClicked.sendMessage(messages.boosterApplied.placeholder("booster", id).placeholderAPI(it.whoClicked))
 		}
 
 		val quantityItem = config.quantityItem

@@ -72,7 +72,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 	}
 
 	@ConfigSerializable
-	private data class ItemStackYamlSchema(
+	data class ItemStackYamlSchema(
 		val type: ItemType = ItemType.MINECRAFT,
 		val id: String = Material.GRASS_BLOCK.name,
 		val meta: ItemMetaSchema? = ItemMetaSchema()

@@ -16,6 +16,7 @@ import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
+import wtf.nucker.customspawners.util.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.util.CuboidArea
 
 class SpawnerCommand(
@@ -36,7 +37,7 @@ class SpawnerCommand(
 			literalArgument("reload") {
 				anyExecutor { sender, _ ->
 					plugin.reloadConfigs()
-					sender.sendMessage(messages.pluginReloaded)
+					sender.sendMessage(messages.pluginReloaded.placeholderAPI(sender))
 				}
 			}
 
@@ -50,12 +51,12 @@ class SpawnerCommand(
 									messages.unableToFindSpawner.placeholder(
 										"spawner",
 										args["type"] as String
-									)
+									).placeholderAPI(sender)
 								)
 								return@anyExecutor
 							}
 							(args["target"] as Player).inventory.addItem(item)
-							sender.sendMessage(messages.spawnerAdded.placeholder("spawner", args["type"] as String))
+							sender.sendMessage(messages.spawnerAdded.placeholder("spawner", args["type"] as String).placeholderAPI(sender))
 						}
 					}
 				}
@@ -74,7 +75,7 @@ class SpawnerCommand(
 									messages.unableToFindBooster.placeholder(
 										"booster",
 										args["booster"] as String
-									)
+									).placeholderAPI(sender)
 								)
 								return@playerExecutor
 							}
@@ -90,7 +91,7 @@ class SpawnerCommand(
 						literalArgument("all") {
 							anyExecutor { sender, args ->
 								val target: Player by args
-								sender.sendMessage(locateSpawnersToComponent { it.placedBy.uniqueId == target.uniqueId })
+								sender.sendMessage(locateSpawnersToComponent { it.placedBy.uniqueId == target.uniqueId }.placeholderAPI(sender))
 							}
 						}
 						literalArgument("type") {
@@ -100,7 +101,7 @@ class SpawnerCommand(
 									val target: Player by args
 									sender.sendMessage(locateSpawnersToComponent {
 										it.placedBy.uniqueId == target.uniqueId && it.id == type
-									})
+									}.placeholderAPI(sender))
 								}
 							}
 						}
@@ -112,7 +113,7 @@ class SpawnerCommand(
 						literalArgument("all") {
 							anyExecutor { sender, args ->
 								val world: World by args
-								sender.sendMessage(locateSpawnersToComponent { it.block.world.name == world.name })
+								sender.sendMessage(locateSpawnersToComponent { it.block.world.name == world.name }.placeholderAPI(sender))
 							}
 						}
 						literalArgument("type") {
@@ -122,7 +123,7 @@ class SpawnerCommand(
 									val type: String by args
 									sender.sendMessage(locateSpawnersToComponent {
 										it.block.world.name == world.name && it.id == type
-									})
+									}.placeholderAPI(sender))
 								}
 							}
 						}
@@ -133,7 +134,7 @@ class SpawnerCommand(
 					literalArgument("all") {
 						playerExecutor { sender, args ->
 							val area = CuboidArea.createCuboidFromCenter(sender.location, 15, 15, 15)
-							sender.sendMessage(locateSpawnersToComponent { it.block.location in area })
+							sender.sendMessage(locateSpawnersToComponent { it.block.location in area }.placeholderAPI(sender))
 						}
 					}
 					literalArgument("type") {
@@ -141,7 +142,7 @@ class SpawnerCommand(
 							playerExecutor { sender, args ->
 								val area = CuboidArea.createCuboidFromCenter(sender.location, 15, 15, 15)
 								val type: String by args
-								sender.sendMessage(locateSpawnersToComponent { it.block.location in area && it.id == type })
+								sender.sendMessage(locateSpawnersToComponent { it.block.location in area && it.id == type }.placeholderAPI(sender))
 							}
 						}
 					}
@@ -149,14 +150,14 @@ class SpawnerCommand(
 
 				literalArgument("all") {
 					anyExecutor { sender, _ ->
-						sender.sendMessage(locateSpawnersToComponent())
+						sender.sendMessage(locateSpawnersToComponent().placeholderAPI(sender))
 					}
 				}
 				literalArgument("type") {
 					stringArgument("type") {
 						anyExecutor { sender, args ->
 							val type: String by args
-							sender.sendMessage(locateSpawnersToComponent { it.id == type })
+							sender.sendMessage(locateSpawnersToComponent { it.id == type }.placeholderAPI(sender))
 						}
 					}
 				}
@@ -170,7 +171,7 @@ class SpawnerCommand(
 							val data = storage.retrievePlayerData(target)
 
 							sender.sendMessage(
-								messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name)
+								messages.viewFuel.placeholder("fuel", data.fuel).placeholder("player", target.name).placeholderAPI(sender)
 							)
 						}
 					}
@@ -186,8 +187,10 @@ class SpawnerCommand(
 								data.fuel = args["amount"] as Int
 								storage.updatePlayerData(target.uniqueId, data)
 								sender.sendMessage(
-									messages.updatedFuel.placeholder("fuel", args["amount"] as Int)
+									messages.updatedFuel
+										.placeholder("fuel", args["amount"] as Int)
 										.placeholder("player", target.name)
+										.placeholderAPI(sender)
 								)
 							}
 						}
@@ -204,12 +207,12 @@ class SpawnerCommand(
 									messages.unableToFindSpawner.placeholder(
 										"spawner",
 										args["type"] as String
-									)
+									).placeholderAPI(sender)
 								)
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
-							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String))
+							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String).placeholderAPI(sender))
 						}
 					}
 				}
@@ -222,12 +225,12 @@ class SpawnerCommand(
 									messages.unableToFindSpawner.placeholder(
 										"spawner",
 										args["type"] as String
-									)
+									).placeholderAPI(sender)
 								)
 								return@playerExecutor
 							}
 							sender.inventory.addItem(item)
-							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String))
+							sender.sendMessage(messages.spawnerGiven.placeholder("spawner", args["type"] as String).placeholderAPI(sender))
 						}
 					}
 				}

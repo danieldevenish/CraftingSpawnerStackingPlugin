@@ -17,6 +17,7 @@ import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.spawners.SpawnerManager
 import wtf.nucker.customspawners.spawners.SpawnerManager.Companion.INFUSE_NAMESPACE
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
+import wtf.nucker.customspawners.util.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.customspawners.util.InventoryFrameworkKt.getIndex
@@ -108,11 +109,11 @@ class InfusionMenu(
 		val uninfusedItem = getItemInUninfusedSlot(event.inventory)
 
 		if(uninfusedItem == null) {
-			player.sendMessage(messages.noItemToInfuse)
+			player.sendMessage(messages.noItemToInfuse.placeholderAPI(player))
 			return
 		}
 		if(!uninfusedItem.hasItemMeta() || !uninfusedItem.itemMeta.persistentDataContainer.has(INFUSE_NAMESPACE)) {
-			player.sendMessage(messages.notUninfusedItem)
+			player.sendMessage(messages.notUninfusedItem.placeholderAPI(player))
 			return
 		}
 
@@ -122,7 +123,7 @@ class InfusionMenu(
 		val cost = spawner.infusionSettings.get().cost
 		val playerData = storage.retrievePlayerData(player)
 		if(playerData.fuel < cost) {
-			player.sendMessage(messages.missingFuel.placeholder("missing_fuel", cost - playerData.fuel))
+			player.sendMessage(messages.missingFuel.placeholder("missing_fuel", cost - playerData.fuel).placeholderAPI(player))
 			return
 		}
 
@@ -133,7 +134,7 @@ class InfusionMenu(
 		if(uninfusedItem.amount == 1) event.inventory.remove(uninfusedItem) else uninfusedItem.amount--
 		getItemInInfusedSlot(event.inventory)?.let { event.whoClicked.inventory.addItem(it) }
 		event.inventory.setItem(INFUSED_ITEM_SLOT.getIndex(1), generatedSpawner)
-		player.sendMessage(messages.successfullyInfused.placeholder("spawner", id))
+		player.sendMessage(messages.successfullyInfused.placeholder("spawner", id).placeholderAPI(player))
 	}
 
 	private fun calculateFuelPercent(event: InventoryClickEvent): Int {

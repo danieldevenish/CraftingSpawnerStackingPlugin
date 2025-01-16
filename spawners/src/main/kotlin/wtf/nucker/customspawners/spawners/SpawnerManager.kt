@@ -31,6 +31,7 @@ import wtf.nucker.customspawners.data.SpawnerData
 import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.SpawnerMenu
 import wtf.nucker.customspawners.util.ComponentsKt.placeholder
+import wtf.nucker.customspawners.util.ComponentsKt.placeholderAPI
 import kotlin.jvm.optionals.getOrNull
 
 class SpawnerManager(
@@ -209,7 +210,11 @@ class SpawnerManager(
 					event.player.inventory.setItemInMainHand(null)
 				}
 				spawner.stackAmount++
-				event.player.sendMessage(messages.spawnerStacked.placeholder("spawner", spawner.id).placeholder("stacked_amount", spawner.stackAmount))
+				event.player.sendMessage(messages.spawnerStacked
+					.placeholder("spawner", spawner.id)
+					.placeholder("stacked_amount", spawner.stackAmount)
+					.placeholderAPI(event.player)
+				)
 			}
 			return
 		}
