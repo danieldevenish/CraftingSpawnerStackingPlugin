@@ -1,5 +1,7 @@
 package wtf.nucker.customspawners.spawners
 
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.entity.EntityType
 import wtf.nucker.customspawners.config.ConfigManager
@@ -46,6 +48,7 @@ class SpawnerConfigsManager {
 					spawns = spawns,
 					groupChances = listOf("in2", "in3", "in4").associateWith { 0.25 },
 					conditions = SpawnerConfig.SpawnConditions(yRanges = emptyList()),
+					hologramText = listOf(Component.text("${it.name} spawner", NamedTextColor.LIGHT_PURPLE)),
 					infusionSettings = Optional.empty()
 				)
 				val loader =
