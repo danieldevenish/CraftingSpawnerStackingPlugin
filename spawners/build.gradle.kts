@@ -4,6 +4,8 @@ plugins {
     id("convention.paper-plugin")
 }
 
+version = "1.0-SNAPSHOT"
+
 repositories {
     maven("https://repo.extendedclip.com/releases/")
     maven("https://repo.auxilor.io/repository/maven-public/")
@@ -36,6 +38,7 @@ tasks {
 paper {
     name = "CustomSpawners"
     main = "wtf.nucker.customspawners.CustomSpawners"
+    version = getVersion().toString()
     serverDependencies {
         register("PlaceholderAPI") {
             required = false
