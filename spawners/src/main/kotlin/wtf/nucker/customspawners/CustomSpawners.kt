@@ -43,7 +43,7 @@ class CustomSpawners : JavaPlugin() {
 		}
 
 		if(Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
-			SpawnerPAPIExpansion(this).register()
+			SpawnerPAPIExpansion(this, storage).register()
 		}
 
 		boosterManager = BoosterManager()
