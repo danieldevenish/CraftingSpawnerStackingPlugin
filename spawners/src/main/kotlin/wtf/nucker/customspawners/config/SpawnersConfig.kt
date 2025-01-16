@@ -2,6 +2,7 @@ package wtf.nucker.customspawners.config
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 import org.bukkit.entity.EntityType
 import org.bukkit.inventory.ItemStack
@@ -23,6 +24,14 @@ data class SpawnerConfig(
 	val conditions: SpawnConditions = SpawnConditions(),
 	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
 	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD),
+	val quantityItem: ItemStack = ItemStack(Material.PAPER).apply {
+		editMeta {
+			it.itemName(Component.text("Spawn Quantity:", NamedTextColor.LIGHT_PURPLE))
+			it.lore(listOf(
+				Component.text("%spawn_quantity%", NamedTextColor.LIGHT_PURPLE).decoration(TextDecoration.ITALIC, false)
+			))
+		}
+	},
 	val infusionSettings: Optional<InfusionSettings> = Optional.empty(),
 ) {
 	@ConfigSerializable

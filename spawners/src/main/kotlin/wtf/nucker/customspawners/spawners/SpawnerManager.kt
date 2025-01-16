@@ -222,7 +222,7 @@ class SpawnerManager(
 		}
 
 		event.isCancelled = true
-		val menu = SpawnerMenu(spawner, this, boosterManager, config.menus.spawnerMenu, messages)
+		val menu = SpawnerMenu(spawner, this, boosterManager, messages)
 		menu.show(event.player)
 	}
 
