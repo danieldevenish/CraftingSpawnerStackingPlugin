@@ -1,5 +1,6 @@
 package wtf.nucker.customspawners.spawners
 
+import com.nexomc.nexo.api.NexoItems
 import com.willfp.eco.core.items.Items
 import com.willfp.ecoarmor.sets.ArmorSets
 import com.willfp.ecoarmor.sets.ArmorSlot
@@ -229,6 +230,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 					location.world.dropItemNaturally(location, ArmorSets.getByID(spawn.id)!!.getItemStack(it))
 				}
 			}
+			SpawnerConfig.SpawnEntityType.NEXO_ITEM -> location.world.dropItemNaturally(location, NexoItems.itemFromId(spawn.id)?.build()!!)
 		}
 	}
 }
