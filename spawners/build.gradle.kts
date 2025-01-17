@@ -10,6 +10,7 @@ repositories {
     maven("https://repo.extendedclip.com/releases/")
     maven("https://repo.auxilor.io/repository/maven-public/")
     maven("https://mvn.lumine.io/repository/maven-public/")
+    maven("https://repo.nexomc.com/releases")
 }
 
 dependencies {
@@ -27,6 +28,7 @@ dependencies {
     compileOnly(libs.eco.armor)
     compileOnly(libs.eco.mobs)
     compileOnly(libs.mythicmobs)
+    compileOnly(libs.nexo)
 }
 
 tasks {
