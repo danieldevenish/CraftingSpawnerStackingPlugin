@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 include("spawners")
 include("core")
+include("crafting")
