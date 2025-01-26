@@ -22,8 +22,8 @@ import org.bukkit.event.entity.SpawnerSpawnEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
-import wtf.nucker.core.config.adapter.ComponentsKt.placeholder
-import wtf.nucker.core.config.adapter.ComponentsKt.placeholderAPI
+import wtf.nucker.core.ComponentsKt.placeholder
+import wtf.nucker.core.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig

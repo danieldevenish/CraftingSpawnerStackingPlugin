@@ -1,4 +1,4 @@
-package wtf.nucker.core.config.adapter
+package wtf.nucker.core
 
 import me.clip.placeholderapi.PlaceholderAPI
 import net.kyori.adventure.text.Component

@@ -11,13 +11,13 @@ import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
+import wtf.nucker.core.ComponentsKt.placeholder
+import wtf.nucker.core.ComponentsKt.placeholderAPI
 import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.core.InventoryFrameworkKt.getIndex
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
-import wtf.nucker.core.config.adapter.ComponentsKt.placeholder
-import wtf.nucker.core.config.adapter.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig

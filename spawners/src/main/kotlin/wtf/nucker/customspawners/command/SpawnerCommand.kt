@@ -7,8 +7,8 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.World
 import org.bukkit.entity.Player
-import wtf.nucker.core.config.adapter.ComponentsKt.placeholder
-import wtf.nucker.core.config.adapter.ComponentsKt.placeholderAPI
+import wtf.nucker.core.ComponentsKt.placeholder
+import wtf.nucker.core.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig
