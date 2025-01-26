@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.config.adapter
+package wtf.nucker.core.config.adapter
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage

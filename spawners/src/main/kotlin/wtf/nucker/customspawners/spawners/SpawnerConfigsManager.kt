@@ -4,7 +4,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.entity.EntityType
-import wtf.nucker.customspawners.config.ConfigManager
+import wtf.nucker.core.config.ConfigManager
 import wtf.nucker.customspawners.config.SpawnerConfig
 import java.nio.file.Files
 import java.nio.file.Path

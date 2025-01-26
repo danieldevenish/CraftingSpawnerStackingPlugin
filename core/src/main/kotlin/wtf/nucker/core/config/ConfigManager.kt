@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.config
+package wtf.nucker.core.config
 
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
@@ -8,7 +8,7 @@ import org.spongepowered.configurate.kotlin.objectMapperFactory
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
-import wtf.nucker.customspawners.config.adapter.*
+import wtf.nucker.core.config.adapter.*
 import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 

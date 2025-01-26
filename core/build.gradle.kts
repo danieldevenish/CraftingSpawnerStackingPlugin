@@ -4,10 +4,12 @@ plugins {
 
 repositories {
     maven("https://repo.extendedclip.com/releases/")
+    maven("https://repo.auxilor.io/repository/maven-public/")
 }
 
 dependencies {
     implementation(libs.configurate.yaml)
     implementation(libs.configurate.kotlin)
     compileOnly(libs.placeholderapi)
+    compileOnly(libs.eco)
 }

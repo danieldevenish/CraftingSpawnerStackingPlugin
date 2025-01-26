@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.config.adapter
+package wtf.nucker.core.config.adapter
 
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey

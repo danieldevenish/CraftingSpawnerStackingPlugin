@@ -3,7 +3,7 @@ package wtf.nucker.customspawners.data.storage
 import org.bukkit.Location
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
-import wtf.nucker.customspawners.config.ConfigManager
+import wtf.nucker.core.config.ConfigManager
 import wtf.nucker.customspawners.data.PlayerData
 import wtf.nucker.customspawners.data.SpawnerData
 import java.util.*

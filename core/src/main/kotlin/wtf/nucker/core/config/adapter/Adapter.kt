@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.config.adapter
+package wtf.nucker.core.config.adapter
 
 import org.spongepowered.configurate.serialize.TypeSerializer
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
