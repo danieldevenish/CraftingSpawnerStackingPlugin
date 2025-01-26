@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.util
+package wtf.nucker.core.config.adapter
 
 import me.clip.placeholderapi.PlaceholderAPI
 import net.kyori.adventure.text.Component

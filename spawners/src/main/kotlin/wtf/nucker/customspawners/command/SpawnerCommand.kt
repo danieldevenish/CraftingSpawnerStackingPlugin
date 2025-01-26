@@ -7,6 +7,8 @@ import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.World
 import org.bukkit.entity.Player
+import wtf.nucker.core.config.adapter.ComponentsKt.placeholder
+import wtf.nucker.core.config.adapter.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.CustomSpawners
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.config.MessagesConfig
@@ -15,8 +17,6 @@ import wtf.nucker.customspawners.data.storage.DataStorage
 import wtf.nucker.customspawners.inventory.InfusionMenu
 import wtf.nucker.customspawners.spawners.Spawner
 import wtf.nucker.customspawners.spawners.SpawnerManager
-import wtf.nucker.customspawners.util.ComponentsKt.placeholder
-import wtf.nucker.customspawners.util.ComponentsKt.placeholderAPI
 import wtf.nucker.customspawners.util.CuboidArea
 
 class SpawnerCommand(
