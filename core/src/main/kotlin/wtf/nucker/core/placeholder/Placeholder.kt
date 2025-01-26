@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.papi.placeholder
+package wtf.nucker.core.placeholder
 
 import org.bukkit.OfflinePlayer
 

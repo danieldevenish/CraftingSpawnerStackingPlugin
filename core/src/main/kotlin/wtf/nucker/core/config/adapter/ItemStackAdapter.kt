@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.config.adapter
+package wtf.nucker.core.config.adapter
 
 import com.willfp.eco.core.items.Items
 import net.kyori.adventure.text.Component

@@ -1,6 +1,7 @@
 package wtf.nucker.customspawners.papi.placeholder
 
 import org.bukkit.OfflinePlayer
+import wtf.nucker.core.placeholder.Placeholder
 import wtf.nucker.customspawners.data.storage.DataStorage
 
 class FuelPlaceholder(private val storage: DataStorage) : Placeholder {

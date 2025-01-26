@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.config.adapter
+package wtf.nucker.core.config.adapter
 
 import org.bukkit.Bukkit
 import org.bukkit.Location

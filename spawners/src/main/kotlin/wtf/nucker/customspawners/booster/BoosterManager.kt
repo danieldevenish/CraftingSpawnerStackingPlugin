@@ -5,7 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.CommentedConfigurationNode
-import wtf.nucker.customspawners.config.ConfigManager
+import wtf.nucker.core.config.ConfigManager
 
 class BoosterManager {
 

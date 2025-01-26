@@ -4,9 +4,9 @@ import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIBukkitConfig
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
+import wtf.nucker.core.config.ConfigManager
 import wtf.nucker.customspawners.booster.BoosterManager
 import wtf.nucker.customspawners.command.SpawnerCommand
-import wtf.nucker.customspawners.config.ConfigManager
 import wtf.nucker.customspawners.config.MessagesConfig
 import wtf.nucker.customspawners.config.SettingsConfig
 import wtf.nucker.customspawners.data.storage.DataStorage
