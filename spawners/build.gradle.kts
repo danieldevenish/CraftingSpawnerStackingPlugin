@@ -4,7 +4,7 @@ plugins {
     id("convention.paper-plugin")
 }
 
-version = "1.0-SNAPSHOT"
+version = "1.0.1-SNAPSHOT"
 
 repositories {
     maven("https://repo.extendedclip.com/releases/")
