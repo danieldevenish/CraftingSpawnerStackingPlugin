@@ -1,4 +1,4 @@
-package wtf.nucker.customspawners.util
+package wtf.nucker.core
 
 import com.github.stefvanschie.inventoryframework.adventuresupport.ComponentHolder
 import com.github.stefvanschie.inventoryframework.gui.GuiItem

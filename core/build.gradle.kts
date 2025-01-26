@@ -10,6 +10,7 @@ repositories {
 dependencies {
     implementation(libs.configurate.yaml)
     implementation(libs.configurate.kotlin)
+    implementation(libs.inventoryFramework)
     compileOnly(libs.placeholderapi)
     compileOnly(libs.eco)
 }
