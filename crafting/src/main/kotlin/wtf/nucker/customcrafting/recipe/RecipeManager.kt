@@ -1,18 +1,16 @@
 package wtf.nucker.customcrafting.recipe
 
-import org.bukkit.Bukkit
 import org.bukkit.inventory.ItemStack
 import wtf.nucker.core.config.ConfigManager
+import wtf.nucker.customcrafting.CustomCrafting.Companion.CONFIG_FOLDER
 import java.nio.file.Files
-import java.nio.file.Path
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
 
 class RecipeManager {
 
 	companion object {
-		private val PLUGIN_FOLDER = Path.of(Bukkit.getPluginsFolder().absolutePath, ConfigManager.FOLDER_NAME)
-		private val RECIPE_FOLDER = PLUGIN_FOLDER.resolve("recipes")
+		private val RECIPE_FOLDER = CONFIG_FOLDER.resolve("recipes")
 	}
 
 	private val registeredRecipes: List<CustomRecipe> = Files.list(RECIPE_FOLDER)
