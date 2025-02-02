@@ -14,8 +14,13 @@ import wtf.nucker.customspawners.data.storage.SqlDataStorage
 import wtf.nucker.customspawners.data.storage.YamlStorage
 import wtf.nucker.customspawners.papi.SpawnerPAPIExpansion
 import wtf.nucker.customspawners.spawners.SpawnerManager
+import java.nio.file.Path
 
 class CustomSpawners : JavaPlugin() {
+
+	companion object {
+		val CONFIG_FOLDER: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, "CustomSpawners")
+	}
 
 	private lateinit var config: SettingsConfig
 	private lateinit var messages: MessagesConfig
@@ -33,8 +38,8 @@ class CustomSpawners : JavaPlugin() {
 	}
 
 	override fun onEnable() {
-		config = ConfigManager.loadConfig<SettingsConfig>("config.yml")
-		messages = ConfigManager.loadConfig<MessagesConfig>("messages.yml")
+		config = ConfigManager.loadConfig<SettingsConfig>("config.yml", CONFIG_FOLDER)
+		messages = ConfigManager.loadConfig<MessagesConfig>("messages.yml", CONFIG_FOLDER)
 
 		storage = when(config.storage.type) {
 			"yaml" -> YamlStorage()
@@ -62,8 +67,8 @@ class CustomSpawners : JavaPlugin() {
 	}
 
 	fun reloadConfigs() {
-		config = ConfigManager.loadConfig("config.yml")
-		messages = ConfigManager.loadConfig("messages.yml")
+		config = ConfigManager.loadConfig("config.yml", CONFIG_FOLDER)
+		messages = ConfigManager.loadConfig("messages.yml", CONFIG_FOLDER)
 		if(storage is YamlStorage) {
 			(storage as YamlStorage).reload()
 		}

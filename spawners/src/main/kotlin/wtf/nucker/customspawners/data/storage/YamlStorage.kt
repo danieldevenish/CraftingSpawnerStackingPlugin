@@ -4,6 +4,7 @@ import org.bukkit.Location
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
 import wtf.nucker.core.config.ConfigManager
+import wtf.nucker.customspawners.CustomSpawners.Companion.CONFIG_FOLDER
 import wtf.nucker.customspawners.data.PlayerData
 import wtf.nucker.customspawners.data.SpawnerData
 import java.util.*
@@ -11,7 +12,7 @@ import java.util.*
 
 class YamlStorage : DataStorage {
 
-	private val loader: YamlConfigurationLoader = ConfigManager.retrieveLoaderYaml("data.yml")
+	private val loader: YamlConfigurationLoader = ConfigManager.retrieveLoaderYaml("data.yml", CONFIG_FOLDER)
 	private var file: CommentedConfigurationNode = loader.load()
 
 	fun reload() {

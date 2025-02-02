@@ -6,10 +6,11 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.CommentedConfigurationNode
 import wtf.nucker.core.config.ConfigManager
+import wtf.nucker.customspawners.CustomSpawners.Companion.CONFIG_FOLDER
 
 class BoosterManager {
 
-	private val boosterConfigLoader = ConfigManager.retrieveLoaderYaml("boosters.yml")
+	private val boosterConfigLoader = ConfigManager.retrieveLoaderYaml("boosters.yml", CONFIG_FOLDER)
 	private var boosterConfig: CommentedConfigurationNode = boosterConfigLoader.load()
 
 	init {

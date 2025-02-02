@@ -2,12 +2,11 @@ package wtf.nucker.customspawners.spawners
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
-import org.bukkit.Bukkit
 import org.bukkit.entity.EntityType
 import wtf.nucker.core.config.ConfigManager
+import wtf.nucker.customspawners.CustomSpawners.Companion.CONFIG_FOLDER
 import wtf.nucker.customspawners.config.SpawnerConfig
 import java.nio.file.Files
-import java.nio.file.Path
 import java.util.*
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
@@ -16,8 +15,7 @@ import kotlin.io.path.notExists
 class SpawnerConfigsManager {
 
 	companion object {
-		private val PLUGIN_FOLDER = Path.of(Bukkit.getPluginsFolder().absolutePath, ConfigManager.FOLDER_NAME)
-		private val SPAWNER_FOLDER = PLUGIN_FOLDER.resolve("spawners")
+		private val SPAWNER_FOLDER = CONFIG_FOLDER.resolve("spawners")
 	}
 
 	init {

@@ -1,7 +1,6 @@
 package wtf.nucker.core.config
 
 import net.kyori.adventure.text.Component
-import org.bukkit.Bukkit
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.kotlin.extensions.get
 import org.spongepowered.configurate.kotlin.objectMapperFactory
@@ -13,8 +12,6 @@ import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 
 object ConfigManager {
-	const val FOLDER_NAME = "CustomSpawners"
-
 	private val serializers: TypeSerializerCollection = TypeSerializerCollection.builder()
 		.register(LocationAdapter())
 		.register(EnchantmentAdapter())
@@ -22,7 +19,7 @@ object ConfigManager {
 		.register(Component::class.java, ComponentSerializer())
 		.build()
 
-	inline fun <reified T : Any> loadConfig(name: String, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)): T {
+	inline fun <reified T : Any> loadConfig(name: String, customPath: Path): T {
 		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
 
 		val node = loader.load()
@@ -31,7 +28,7 @@ object ConfigManager {
 		return config
 	}
 
-	fun <T : Any> saveConfig(name: String, configClass: T, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)) {
+	fun <T : Any> saveConfig(name: String, configClass: T, customPath: Path) {
 		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
 
 		val node: CommentedConfigurationNode = loader.load()
@@ -40,7 +37,7 @@ object ConfigManager {
 		loader.save(node)
 	}
 
-	fun retrieveLoaderYaml(name: String, customPath: Path = Path.of(Bukkit.getPluginsFolder().absolutePath, FOLDER_NAME)): YamlConfigurationLoader = YamlConfigurationLoader.builder()
+	fun retrieveLoaderYaml(name: String, customPath: Path): YamlConfigurationLoader = YamlConfigurationLoader.builder()
 		.path(Path.of(customPath.absolutePathString(), name))
 		.defaultOptions {
 			it.shouldCopyDefaults(true)
