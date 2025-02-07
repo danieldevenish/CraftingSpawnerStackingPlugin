@@ -1,0 +1,101 @@
+package wtf.nucker.customcrafting.inventory
+
+import com.github.stefvanschie.inventoryframework.gui.type.ChestGui
+import com.github.stefvanschie.inventoryframework.pane.Pane.Priority
+import com.github.stefvanschie.inventoryframework.pane.StaticPane
+import com.github.stefvanschie.inventoryframework.pane.util.Slot
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
+import org.bukkit.Material
+import org.bukkit.inventory.ItemStack
+import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
+import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
+import wtf.nucker.core.InventoryFrameworkKt.getIndex
+import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
+import wtf.nucker.core.InventoryFrameworkKt.toHolder
+
+class CraftingMenu : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK).toHolder()) {
+
+	private companion object {
+		val OUTPUT_SLOT = Slot.fromXY(7, 2)
+		const val ENTRY_LENGTH = 3
+		const val ENTRY_HEIGHT = 3
+
+		val TOOL_SLOT = Slot.fromXY(2, 2)
+		val RECIPE_SLOT = Slot.fromXY(7, 5)
+
+
+		val CANCEL_SLOT = Slot.fromXY(3, 5)
+		val TIME_SLOT = Slot.fromXY(4, 5)
+		val START_SLOT = Slot.fromXY(5, 5)
+	}
+
+	private var fuelPercent = 0
+	private var crafting = false
+
+	init {
+		backgroundPane(ItemStack(Material.BLACK_STAINED_GLASS_PANE).toGuiItem(), false) {
+			if(it.currentItem?.type == Material.BLACK_STAINED_GLASS_PANE) it.isCancelled = true
+		}
+
+		val blankItem = ItemStack(Material.AIR)
+		repeat(ENTRY_HEIGHT) { y ->
+			repeat(ENTRY_LENGTH) { x ->
+				addSingleItem(blankItem.toGuiItem(), Slot.fromXY(3 + x, 1 + y), priority = Priority.HIGHEST , cancelled = false)
+			}
+		}
+		addSingleItem(blankItem.toGuiItem(), OUTPUT_SLOT) {
+			if(inventory.getItem(OUTPUT_SLOT.getIndex(1))?.type in listOf(null, Material.AIR)) it.isCancelled = false
+		}
+
+		val percentPane = StaticPane(0, 1, 1, 4, Priority.HIGH)
+		val emptyItem = ItemStack(Material.WHITE_STAINED_GLASS_PANE)
+		val fullItem = ItemStack(Material.GREEN_STAINED_GLASS_PANE)
+		repeat(4) {
+			percentPane.addItem(
+				if(it + 1 <= fuelPercent) fullItem.toGuiItem() else emptyItem.toGuiItem(),
+				Slot.fromIndex(it)
+			)
+		}
+		percentPane.setOnClick { it.isCancelled = true }
+		addPane(percentPane)
+
+		val toolItem = ItemStack(Material.SMITHING_TABLE)
+		addSingleItem(toolItem.toGuiItem(), TOOL_SLOT) {
+			// TODO: tool feature
+		}
+
+		val recipeItem = ItemStack(Material.BOOK)
+		addSingleItem(recipeItem.toGuiItem(), RECIPE_SLOT) {
+			// TODO: Link with recipe menu
+		}
+
+		val cancelItem: ItemStack = ItemStack(Material.RED_STAINED_GLASS_PANE).apply {
+			editMeta {
+				it.itemName(Component.text("Cancel", NamedTextColor.RED))
+				it.lore(listOf(
+					Component.text("Cancel crafting process", NamedTextColor.GRAY)
+				))
+			}
+		}
+		addSingleItem(cancelItem.toGuiItem(), CANCEL_SLOT) {
+			// TODO: functionality
+		}
+
+		val timeItem: ItemStack = ItemStack(Material.CLOCK)
+		addSingleItem(timeItem.toGuiItem(), TIME_SLOT) {
+			// TODO: functionality
+		}
+
+		val startItem: ItemStack = ItemStack(Material.GREEN_STAINED_GLASS_PANE).apply {
+			editMeta {
+				it.itemName(Component.text("Start", NamedTextColor.RED))
+				Component.text("Start crafting process", NamedTextColor.GRAY)
+			}
+		}
+		addSingleItem(startItem.toGuiItem(), START_SLOT) {
+			// TODO: functionality
+		}
+
+	}
+}

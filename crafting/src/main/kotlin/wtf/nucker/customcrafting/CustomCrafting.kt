@@ -4,6 +4,7 @@ import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIBukkitConfig
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
+import wtf.nucker.customcrafting.command.CraftCommand
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.data.storage.YamlStorage
 import java.nio.file.Path
@@ -25,12 +26,17 @@ class CustomCrafting : JavaPlugin() {
 	}
 
 	override fun onEnable() {
-		CommandAPI.onEnable()
+		commands()
 
 		storage = YamlStorage()
 	}
 
 	override fun onDisable() {
 		CommandAPI.onDisable()
+	}
+
+	private fun commands() {
+		CommandAPI.onEnable()
+		CraftCommand()
 	}
 }
