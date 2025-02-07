@@ -20,6 +20,9 @@ class CraftingMenu : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK
 		val OUTPUT_SLOT = Slot.fromXY(7, 2)
 		const val ENTRY_LENGTH = 3
 		const val ENTRY_HEIGHT = 3
+		val ENTRY_SLOTS = List(ENTRY_LENGTH * ENTRY_HEIGHT) {
+			Slot.fromXY(3 + (it % ENTRY_LENGTH), 1 + (it / ENTRY_LENGTH))
+		}
 
 		val TOOL_SLOT = Slot.fromXY(2, 2)
 		val RECIPE_SLOT = Slot.fromXY(7, 5)
@@ -39,10 +42,8 @@ class CraftingMenu : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK
 		}
 
 		val blankItem = ItemStack(Material.AIR)
-		repeat(ENTRY_HEIGHT) { y ->
-			repeat(ENTRY_LENGTH) { x ->
-				addSingleItem(blankItem.toGuiItem(), Slot.fromXY(3 + x, 1 + y), priority = Priority.HIGHEST , cancelled = false)
-			}
+		ENTRY_SLOTS.forEach {
+			addSingleItem(blankItem.toGuiItem(), it, priority = Priority.HIGHEST , cancelled = false)
 		}
 		addSingleItem(blankItem.toGuiItem(), OUTPUT_SLOT) {
 			if(inventory.getItem(OUTPUT_SLOT.getIndex(1))?.type in listOf(null, Material.AIR)) it.isCancelled = false
@@ -94,7 +95,7 @@ class CraftingMenu : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK
 			}
 		}
 		addSingleItem(startItem.toGuiItem(), START_SLOT) {
-			// TODO: functionality
+
 		}
 
 	}
