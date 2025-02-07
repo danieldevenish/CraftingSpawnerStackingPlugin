@@ -13,8 +13,9 @@ import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.core.InventoryFrameworkKt.getIndex
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
+import wtf.nucker.customcrafting.recipe.RecipeManager
 
-class CraftingMenu : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK).toHolder()) {
+class CraftingMenu(private val recipeManager: RecipeManager) : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK).toHolder()) {
 
 	private companion object {
 		val OUTPUT_SLOT = Slot.fromXY(7, 2)
@@ -95,7 +96,12 @@ class CraftingMenu : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK
 			}
 		}
 		addSingleItem(startItem.toGuiItem(), START_SLOT) {
-
+			val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
+			val recipe = recipeManager.processCraft(input) ?: return@addSingleItem
+			ENTRY_SLOTS.forEach {
+				inventory.setItem(it.getIndex(1), null)
+			}
+			inventory.setItem(OUTPUT_SLOT.getIndex(1), recipe.result)
 		}
 
 	}

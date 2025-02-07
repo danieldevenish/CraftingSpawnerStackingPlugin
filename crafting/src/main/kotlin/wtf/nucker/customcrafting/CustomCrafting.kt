@@ -7,7 +7,10 @@ import org.bukkit.plugin.java.JavaPlugin
 import wtf.nucker.customcrafting.command.CraftCommand
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.data.storage.YamlStorage
+import wtf.nucker.customcrafting.recipe.RecipeManager
+import java.nio.file.Files
 import java.nio.file.Path
+import kotlin.io.path.notExists
 
 class CustomCrafting : JavaPlugin() {
 
@@ -17,7 +20,10 @@ class CustomCrafting : JavaPlugin() {
 
 	private lateinit var storage: DataStorage
 
+	private lateinit var recipeManager: RecipeManager
+
 	override fun onLoad() {
+		if(CONFIG_FOLDER.notExists()) Files.createDirectory(CONFIG_FOLDER)
 		CommandAPI.onLoad(
 			CommandAPIBukkitConfig(this)
 				.silentLogs(true)
@@ -26,9 +32,10 @@ class CustomCrafting : JavaPlugin() {
 	}
 
 	override fun onEnable() {
-		commands()
-
 		storage = YamlStorage()
+		recipeManager = RecipeManager()
+
+		commands()
 	}
 
 	override fun onDisable() {
@@ -37,6 +44,6 @@ class CustomCrafting : JavaPlugin() {
 
 	private fun commands() {
 		CommandAPI.onEnable()
-		CraftCommand()
+		CraftCommand(recipeManager)
 	}
 }

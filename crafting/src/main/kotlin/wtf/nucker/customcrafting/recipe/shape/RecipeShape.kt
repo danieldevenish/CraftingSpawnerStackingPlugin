@@ -4,6 +4,7 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
+@ConfigSerializable
 interface RecipeShape {
 
 	fun calculateCraft(input: List<ItemStack>): Boolean
