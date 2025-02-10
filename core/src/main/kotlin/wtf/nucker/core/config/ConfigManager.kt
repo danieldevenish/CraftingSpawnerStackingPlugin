@@ -19,17 +19,25 @@ object ConfigManager {
 		.register(Component::class.java, ComponentSerializer())
 		.build()
 
-	inline fun <reified T : Any> loadConfig(name: String, customPath: Path): T {
-		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
+	inline fun <reified T : Any> loadConfig(
+		name: String,
+		customPath: Path,
+		extraSerializers: TypeSerializerCollection = TypeSerializerCollection.builder().build()
+		): T {
+		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath, extraSerializers)
 
 		val node = loader.load()
 		val config = node.get(T::class)!!
-		saveConfig(name, config, customPath)
+		saveConfig(name, config, customPath, extraSerializers)
 		return config
 	}
 
-	fun <T : Any> saveConfig(name: String, configClass: T, customPath: Path) {
-		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath)
+	fun <T : Any> saveConfig(
+		name: String, configClass: T,
+		customPath: Path,
+		extraSerializers: TypeSerializerCollection = TypeSerializerCollection.builder().build()
+	) {
+		val loader = /* if(name.endsWith(".json")) retrieveLoaderJson(name) else */ retrieveLoaderYaml(name, customPath, extraSerializers)
 
 		val node: CommentedConfigurationNode = loader.load()
 
@@ -37,12 +45,16 @@ object ConfigManager {
 		loader.save(node)
 	}
 
-	fun retrieveLoaderYaml(name: String, customPath: Path): YamlConfigurationLoader = YamlConfigurationLoader.builder()
+	fun retrieveLoaderYaml(
+		name: String, customPath: Path,
+		extraSerializers: TypeSerializerCollection = TypeSerializerCollection.builder().build()
+	): YamlConfigurationLoader = YamlConfigurationLoader.builder()
 		.path(Path.of(customPath.absolutePathString(), name))
 		.defaultOptions {
 			it.shouldCopyDefaults(true)
 			it.serializers { builder ->
 				builder.registerAll(serializers)
+				builder.registerAll(extraSerializers)
 				builder.registerAnnotatedObjects(objectMapperFactory())
 			}
 		}

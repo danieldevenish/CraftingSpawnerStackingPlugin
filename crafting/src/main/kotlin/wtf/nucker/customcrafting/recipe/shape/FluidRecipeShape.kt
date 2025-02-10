@@ -1,9 +1,7 @@
 package wtf.nucker.customcrafting.recipe.shape
 
 import org.bukkit.inventory.ItemStack
-import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
-@ConfigSerializable
 data class FluidRecipeShape(val items: List<RecipeShape.CraftingEntry> = emptyList()) : RecipeShape {
 
 	init {
