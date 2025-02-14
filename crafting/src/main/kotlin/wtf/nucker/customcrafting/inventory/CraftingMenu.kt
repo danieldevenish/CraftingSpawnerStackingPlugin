@@ -6,16 +6,23 @@ import com.github.stefvanschie.inventoryframework.pane.StaticPane
 import com.github.stefvanschie.inventoryframework.pane.util.Slot
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
+import org.bukkit.Bukkit
 import org.bukkit.Material
+import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.core.InventoryFrameworkKt.getIndex
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
+import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.recipe.RecipeManager
+import kotlin.math.floor
 
-class CraftingMenu(private val recipeManager: RecipeManager) : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK).toHolder()) {
+class CraftingMenu(
+	private val recipeManager: RecipeManager,
+	private val storage: DataStorage
+) : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK).toHolder()) {
 
 	private companion object {
 		val OUTPUT_SLOT = Slot.fromXY(7, 2)
@@ -44,7 +51,7 @@ class CraftingMenu(private val recipeManager: RecipeManager) : ChestGui(6, Compo
 
 		val blankItem = ItemStack(Material.AIR)
 		ENTRY_SLOTS.forEach {
-			addSingleItem(blankItem.toGuiItem(), it, priority = Priority.HIGHEST , cancelled = false)
+			addSingleItem(blankItem.toGuiItem(), it, priority = Priority.HIGHEST)
 		}
 		addSingleItem(blankItem.toGuiItem(), OUTPUT_SLOT) {
 			if(inventory.getItem(OUTPUT_SLOT.getIndex(1))?.type in listOf(null, Material.AIR)) it.isCancelled = false
@@ -104,5 +111,32 @@ class CraftingMenu(private val recipeManager: RecipeManager) : ChestGui(6, Compo
 			inventory.setItem(OUTPUT_SLOT.getIndex(1), recipe.result)
 		}
 
+		setOnGlobalClick {
+			Bukkit.getScheduler().runTask(Bukkit.getPluginManager().plugins.first(), Runnable {
+				val newCalculation = calculateFuelPercent(it)
+				if(newCalculation == fuelPercent) return@Runnable
+				fuelPercent = newCalculation
+
+				repeat(4) { i ->
+					inventory.setItem(Slot.fromXY(0, 4 - i).getIndex(1), if(i + 1 <= fuelPercent) fullItem else emptyItem)
+				}
+				repeat(4) {
+					percentPane.addItem(
+						if(it + 1 <= fuelPercent) fullItem.toGuiItem() else emptyItem.toGuiItem(),
+						Slot.fromIndex(it)
+					)
+				}
+			})
+		}
+	}
+
+	private fun calculateFuelPercent(event: InventoryClickEvent): Int {
+		val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
+		val recipe = recipeManager.processCraft(input) ?: return 0
+
+		val cost = recipe.requiredFuel
+		val playerData = storage.retrievePlayerData(event.whoClicked.uniqueId)
+
+		return floor((playerData.fuel.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()
 	}
 }

@@ -2,15 +2,16 @@ package wtf.nucker.customcrafting.command
 
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.playerExecutor
+import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.inventory.CraftingMenu
 import wtf.nucker.customcrafting.recipe.RecipeManager
 
-class CraftCommand(recipeManager: RecipeManager) {
+class CraftCommand(recipeManager: RecipeManager, dataStorage: DataStorage) {
 
 	init {
 		commandTree("craft") {
 			playerExecutor { sender, _ ->
-				val menu = CraftingMenu(recipeManager)
+				val menu = CraftingMenu(recipeManager, dataStorage)
 				menu.show(sender)
 			}
 		}

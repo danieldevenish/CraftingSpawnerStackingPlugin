@@ -44,6 +44,6 @@ class CustomCrafting : JavaPlugin() {
 
 	private fun commands() {
 		CommandAPI.onEnable()
-		CraftCommand(recipeManager)
+		CraftCommand(recipeManager, storage)
 	}
 }
