@@ -10,6 +10,7 @@ import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
+import org.bukkit.scheduler.BukkitTask
 import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.core.InventoryFrameworkKt.getIndex
@@ -44,6 +45,12 @@ class CraftingMenu(
 	private var fuelPercent = 0
 	private var crafting = false
 
+	private val percentPane: StaticPane = StaticPane(0, 1, 1, 4, Priority.HIGH)
+	private val emptyItem: ItemStack = ItemStack(Material.WHITE_STAINED_GLASS_PANE)
+	private val fullItem: ItemStack = ItemStack(Material.GREEN_STAINED_GLASS_PANE)
+
+	private val timeItem: ItemStack = ItemStack(Material.CLOCK)
+
 	init {
 		backgroundPane(ItemStack(Material.BLACK_STAINED_GLASS_PANE).toGuiItem(), false) {
 			if(it.currentItem?.type == Material.BLACK_STAINED_GLASS_PANE) it.isCancelled = true
@@ -51,15 +58,14 @@ class CraftingMenu(
 
 		val blankItem = ItemStack(Material.AIR)
 		ENTRY_SLOTS.forEach {
-			addSingleItem(blankItem.toGuiItem(), it, priority = Priority.HIGHEST)
+			addSingleItem(blankItem.toGuiItem(), it, priority = Priority.HIGHEST, cancelled = false) {
+				if(crafting) it.isCancelled = true
+			}
 		}
-		addSingleItem(blankItem.toGuiItem(), OUTPUT_SLOT) {
-			if(inventory.getItem(OUTPUT_SLOT.getIndex(1))?.type in listOf(null, Material.AIR)) it.isCancelled = false
+		addSingleItem(blankItem.toGuiItem(), OUTPUT_SLOT, cancelled = false) {
+			if(inventory.getItem(OUTPUT_SLOT.getIndex(1))?.type in listOf(null, Material.AIR)) it.isCancelled = true
 		}
 
-		val percentPane = StaticPane(0, 1, 1, 4, Priority.HIGH)
-		val emptyItem = ItemStack(Material.WHITE_STAINED_GLASS_PANE)
-		val fullItem = ItemStack(Material.GREEN_STAINED_GLASS_PANE)
 		repeat(4) {
 			percentPane.addItem(
 				if(it + 1 <= fuelPercent) fullItem.toGuiItem() else emptyItem.toGuiItem(),
@@ -88,13 +94,10 @@ class CraftingMenu(
 			}
 		}
 		addSingleItem(cancelItem.toGuiItem(), CANCEL_SLOT) {
-			// TODO: functionality
+			crafting = false
 		}
 
-		val timeItem: ItemStack = ItemStack(Material.CLOCK)
-		addSingleItem(timeItem.toGuiItem(), TIME_SLOT) {
-			// TODO: functionality
-		}
+		addSingleItem(timeItem.toGuiItem(), TIME_SLOT)
 
 		val startItem: ItemStack = ItemStack(Material.GREEN_STAINED_GLASS_PANE).apply {
 			editMeta {
@@ -102,41 +105,78 @@ class CraftingMenu(
 				Component.text("Start crafting process", NamedTextColor.GRAY)
 			}
 		}
-		addSingleItem(startItem.toGuiItem(), START_SLOT) {
-			val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
-			val recipe = recipeManager.processCraft(input) ?: return@addSingleItem
-			ENTRY_SLOTS.forEach {
-				inventory.setItem(it.getIndex(1), null)
-			}
-			inventory.setItem(OUTPUT_SLOT.getIndex(1), recipe.result)
-		}
+		addSingleItem(startItem.toGuiItem(), START_SLOT, onClick = ::startCraft)
 
-		setOnGlobalClick {
-			Bukkit.getScheduler().runTask(Bukkit.getPluginManager().plugins.first(), Runnable {
-				val newCalculation = calculateFuelPercent(it)
-				if(newCalculation == fuelPercent) return@Runnable
-				fuelPercent = newCalculation
-
-				repeat(4) { i ->
-					inventory.setItem(Slot.fromXY(0, 4 - i).getIndex(1), if(i + 1 <= fuelPercent) fullItem else emptyItem)
-				}
-				repeat(4) {
-					percentPane.addItem(
-						if(it + 1 <= fuelPercent) fullItem.toGuiItem() else emptyItem.toGuiItem(),
-						Slot.fromIndex(it)
-					)
-				}
-			})
-		}
+		setOnGlobalClick(::updateFuelPercent)
 	}
 
-	private fun calculateFuelPercent(event: InventoryClickEvent): Int {
+	private fun startCraft(event: InventoryClickEvent) {
 		val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
-		val recipe = recipeManager.processCraft(input) ?: return 0
+		val recipe = recipeManager.processCraft(input) ?: return
+		if(storage.retrievePlayerData(event.whoClicked.uniqueId).fuel < recipe.requiredFuel) return
 
-		val cost = recipe.requiredFuel
-		val playerData = storage.retrievePlayerData(event.whoClicked.uniqueId)
+		ENTRY_SLOTS.forEach {
+			inventory.setItem(it.getIndex(1), null)
+		}
+		updateFuelPercent(event)
 
-		return floor((playerData.fuel.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()
+		var time: Int = recipe.requiredTime
+		var task: BukkitTask? = null
+		crafting = true
+
+		task = Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
+			if(!crafting) {
+				// Cancel crafting
+				ENTRY_SLOTS.forEachIndexed { i, slot ->
+					inventory.setItem(slot.getIndex(1), input[i])
+				}
+				inventory.setItem(TIME_SLOT.getIndex(1), timeItem.apply {
+					editMeta { it.lore(emptyList()) }
+				})
+				task?.cancel()
+				return@Runnable
+			}
+			if(time <= 0) {
+				inventory.setItem(TIME_SLOT.getIndex(1), timeItem.apply {
+					editMeta { it.lore(emptyList()) }
+				})
+				inventory.setItem(OUTPUT_SLOT.getIndex(1), recipe.result)
+				crafting = false
+				task?.cancel()
+				return@Runnable
+			}
+
+			inventory.setItem(TIME_SLOT.getIndex(1), timeItem.apply {
+				editMeta { it.lore(listOf(Component.text("Crafting with ${time}s remaing", NamedTextColor.YELLOW))) }
+			})
+
+			time--
+		}, 0L, 20L)
 	}
+
+	private fun updateFuelPercent(event: InventoryClickEvent) {
+		Bukkit.getScheduler().runTask(plugin, Runnable {
+			val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
+			val recipe = recipeManager.processCraft(input)
+
+			if(recipe != null) {
+				val cost = recipe.requiredFuel
+				val playerData = storage.retrievePlayerData(event.whoClicked.uniqueId)
+				fuelPercent = floor((playerData.fuel.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()
+			} else {
+				fuelPercent = 0
+			}
+
+			repeat(4) { i ->
+				inventory.setItem(Slot.fromXY(0, 4 - i).getIndex(1), if(i + 1 <= fuelPercent) fullItem else emptyItem)
+			}
+			repeat(4) {
+				percentPane.addItem(
+					if(it + 1 <= fuelPercent) fullItem.toGuiItem() else emptyItem.toGuiItem(),
+					Slot.fromIndex(it)
+				)
+			}
+		})
+	}
+
 }
