@@ -136,7 +136,12 @@ class CraftingMenu(
 			}
 
 			// Open normal crafting menu if in preview and player closes
-			if(it.reason == InventoryCloseEvent.Reason.PLAYER) CraftingMenu(recipeManager, storage).show(it.player)
+			if(it.reason == InventoryCloseEvent.Reason.PLAYER) {
+				it.player.closeInventory()
+				Bukkit.getScheduler().runTaskLater(plugin, Runnable {
+					RecipesMenu(recipeManager, storage).show(it.player)
+				}, 1L)
+			}
 		}
 	}
 

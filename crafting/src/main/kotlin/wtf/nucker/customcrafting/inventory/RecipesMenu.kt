@@ -8,6 +8,7 @@ import com.github.stefvanschie.inventoryframework.pane.StaticPane
 import com.github.stefvanschie.inventoryframework.pane.util.Slot
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.inventory.ItemStack
@@ -76,7 +77,12 @@ class RecipesMenu(
 		addSingleItem(nextPageItem, Slot.fromXY(5, 5))
 
 		setOnClose {
-			if(it.reason == InventoryCloseEvent.Reason.PLAYER) CraftingMenu(recipeManager, storage).show(it.player)
+			if(it.reason == InventoryCloseEvent.Reason.PLAYER) {
+				it.player.closeInventory()
+				Bukkit.getScheduler().runTaskLater(plugin, Runnable {
+					CraftingMenu(recipeManager, storage).show(it.player)
+				}, 1L)
+			}
 		}
 	}
 }
