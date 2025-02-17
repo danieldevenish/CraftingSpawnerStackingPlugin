@@ -12,9 +12,13 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
+import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.recipe.RecipeManager
 
-class RecipesMenu(private val recipeManager: RecipeManager) : ChestGui(6, Component.text("Custom Recipes").toHolder()) {
+class RecipesMenu(
+	private val recipeManager: RecipeManager,
+	private val storage: DataStorage
+	) : ChestGui(6, Component.text("Custom Recipes").toHolder()) {
 
 	init {
 		val recipes = recipeManager.registeredRecipes.map {
@@ -28,7 +32,8 @@ class RecipesMenu(private val recipeManager: RecipeManager) : ChestGui(6, Compon
 					))
 				}
 			}.toGuiItem { event ->
-				event.whoClicked.sendMessage("Preview ${it.result.type.name}")
+				event.isCancelled = true
+				CraftingMenu(recipeManager, storage, it, storage.retrievePlayerData(event.whoClicked.uniqueId)).show(event.whoClicked)
 			}
 		}
 

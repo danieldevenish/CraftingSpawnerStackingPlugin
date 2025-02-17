@@ -2,7 +2,7 @@ package wtf.nucker.customcrafting.recipe.shape
 
 import org.bukkit.inventory.ItemStack
 
-data class FluidRecipeShape(val items: List<RecipeShape.CraftingEntry> = emptyList()) : RecipeShape {
+data class FluidRecipeShape(override val items: List<RecipeShape.CraftingEntry>) : RecipeShape {
 
 	init {
 		if(items.size > 9) throw IllegalArgumentException("Given invalid number items for fluid recipe. Must be 9 or less.")

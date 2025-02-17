@@ -16,14 +16,19 @@ import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.core.InventoryFrameworkKt.getIndex
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
+import wtf.nucker.customcrafting.data.PlayerData
 import wtf.nucker.customcrafting.data.storage.DataStorage
+import wtf.nucker.customcrafting.recipe.CustomRecipe
 import wtf.nucker.customcrafting.recipe.RecipeManager
+import wtf.nucker.customcrafting.recipe.shape.RecipeShape
 import kotlin.math.floor
 
 class CraftingMenu(
 	private val recipeManager: RecipeManager,
-	private val storage: DataStorage
-) : ChestGui(6, Component.text("Crafting", NamedTextColor.BLACK).toHolder()) {
+	private val storage: DataStorage,
+	private val previewRecipe: CustomRecipe? = null,
+	previewData: PlayerData? = null
+) : ChestGui(6, Component.text(if(previewRecipe == null) "Crafting" else "Previewing ${previewRecipe.result.type.name}", NamedTextColor.BLACK).toHolder()) {
 
 	private companion object {
 		val OUTPUT_SLOT = Slot.fromXY(7, 2)
@@ -42,6 +47,9 @@ class CraftingMenu(
 		val START_SLOT = Slot.fromXY(5, 5)
 	}
 
+	private val isPreview: Boolean
+		get() = previewRecipe != null
+
 	private var fuelPercent = 0
 	private var crafting = false
 
@@ -52,16 +60,26 @@ class CraftingMenu(
 	private val timeItem: ItemStack = ItemStack(Material.CLOCK)
 
 	init {
+		if((previewRecipe == null) xor (previewData == null)) throw IllegalArgumentException("Given either recipe or data, but not both, can't preview.")
+
 		backgroundPane(ItemStack(Material.BLACK_STAINED_GLASS_PANE).toGuiItem(), false) {
 			if(it.currentItem?.type == Material.BLACK_STAINED_GLASS_PANE) it.isCancelled = true
 		}
 
 		val blankItem = ItemStack(Material.AIR)
-		ENTRY_SLOTS.forEach {
-			addSingleItem(blankItem.toGuiItem(), it, priority = Priority.HIGHEST, cancelled = false) {
-				if(crafting) it.isCancelled = true
+		ENTRY_SLOTS.forEachIndexed { i, slot ->
+			val item = if(isPreview) {
+				(previewRecipe!!.shape.items.getOrNull(i)?.item ?: ItemStack(Material.AIR)).toGuiItem()
+			} else blankItem.toGuiItem()
+			addSingleItem(
+				item,
+				slot, priority = Priority.HIGHEST,
+				cancelled = false
+			) {
+				if(crafting || isPreview) it.isCancelled = true
 			}
 		}
+		if(isPreview) updateFuelPercent(previewData!!)
 		addSingleItem(blankItem.toGuiItem(), OUTPUT_SLOT, cancelled = false) {
 			if(inventory.getItem(OUTPUT_SLOT.getIndex(1))?.type in listOf(null, Material.AIR)) it.isCancelled = true
 		}
@@ -82,7 +100,7 @@ class CraftingMenu(
 
 		val recipeItem = ItemStack(Material.BOOK)
 		addSingleItem(recipeItem.toGuiItem(), RECIPE_SLOT) {
-			RecipesMenu(recipeManager).show(it.whoClicked)
+			RecipesMenu(recipeManager, storage).show(it.whoClicked)
 		}
 
 		val cancelItem: ItemStack = ItemStack(Material.RED_STAINED_GLASS_PANE).apply {
@@ -98,7 +116,6 @@ class CraftingMenu(
 		}
 
 		addSingleItem(timeItem.toGuiItem(), TIME_SLOT)
-
 		val startItem: ItemStack = ItemStack(Material.GREEN_STAINED_GLASS_PANE).apply {
 			editMeta {
 				it.itemName(Component.text("Start", NamedTextColor.RED))
@@ -113,7 +130,30 @@ class CraftingMenu(
 	private fun startCraft(event: InventoryClickEvent) {
 		val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
 		val recipe = recipeManager.processCraft(input) ?: return
-		if(storage.retrievePlayerData(event.whoClicked.uniqueId).fuel < recipe.requiredFuel) return
+
+		if(storage.retrievePlayerData(event.whoClicked.uniqueId).fuel < recipe.requiredFuel) {
+			event.whoClicked.sendMessage(Component.text("You need more fuel", NamedTextColor.RED))
+			return
+		}
+
+		if(isPreview) {
+			val requiredItems = previewRecipe!!.shape.items.toMutableList()
+			event.whoClicked.inventory.contents.forEach { item ->
+				var toRemove: RecipeShape.CraftingEntry? = null
+				requiredItems.forEach loop@ {
+					if(item?.type?.equals(it.item.type) == true) {
+						toRemove = it
+						return@loop
+					}
+				}
+				toRemove?.apply { requiredItems.remove(this) }
+				toRemove = null
+			}
+			if(requiredItems.isNotEmpty()) {
+				event.whoClicked.sendMessage(Component.text("You are missing some items", NamedTextColor.RED))
+				return
+			}
+		}
 
 		ENTRY_SLOTS.forEach {
 			inventory.setItem(it.getIndex(1), null)
@@ -154,14 +194,15 @@ class CraftingMenu(
 		}, 0L, 20L)
 	}
 
-	private fun updateFuelPercent(event: InventoryClickEvent) {
+	private fun updateFuelPercent(event: InventoryClickEvent) = updateFuelPercent(storage.retrievePlayerData(event.whoClicked.uniqueId))
+
+	private fun updateFuelPercent(playerData: PlayerData) {
 		Bukkit.getScheduler().runTask(plugin, Runnable {
 			val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
 			val recipe = recipeManager.processCraft(input)
 
 			if(recipe != null) {
 				val cost = recipe.requiredFuel
-				val playerData = storage.retrievePlayerData(event.whoClicked.uniqueId)
 				fuelPercent = floor((playerData.fuel.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()
 			} else {
 				fuelPercent = 0

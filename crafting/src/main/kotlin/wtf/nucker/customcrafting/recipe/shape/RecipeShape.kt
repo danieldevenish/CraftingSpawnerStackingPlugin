@@ -8,6 +8,8 @@ interface RecipeShape {
 
 	fun calculateCraft(input: List<ItemStack>): Boolean
 
+	val items: List<CraftingEntry>
+
 	@ConfigSerializable
 	data class CraftingEntry(
 		val item: ItemStack = ItemStack(Material.GRASS_BLOCK),
