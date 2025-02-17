@@ -11,6 +11,7 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.inventory.ItemStack
+import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
 import wtf.nucker.customcrafting.data.storage.DataStorage
@@ -61,10 +62,7 @@ class RecipesMenu(
 			update()
 		}
 
-		controlsPane.addItem(previousPageItem, Slot.fromXY(3, 5))
-		controlsPane.addItem(nextPageItem, Slot.fromXY(5, 5))
-
-		val backgroundPane = OutlinePane(0, 0, 9, this.rows, Pane.Priority.LOWEST)
+		val backgroundPane = OutlinePane(0, 5, 9, 1, Pane.Priority.LOWEST)
 		val bgItem = ItemStack(Material.BLACK_STAINED_GLASS_PANE)
 		backgroundPane.addItem(bgItem.toGuiItem())
 		backgroundPane.setRepeat(true)
@@ -73,7 +71,9 @@ class RecipesMenu(
 				it.isCancelled = true
 			}
 		}
-		println("FUCK")
+		addPane(backgroundPane)
+		addSingleItem(previousPageItem, Slot.fromXY(3, 5))
+		addSingleItem(nextPageItem, Slot.fromXY(5, 5))
 
 		setOnClose {
 			if(it.reason == InventoryCloseEvent.Reason.PLAYER) CraftingMenu(recipeManager, storage).show(it.player)
