@@ -130,6 +130,7 @@ class CraftingMenu(
 	private fun startCraft(event: InventoryClickEvent) {
 		val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
 		val recipe = recipeManager.processCraft(input) ?: return
+		val takenItems: MutableList<ItemStack> = mutableListOf()
 
 		if(storage.retrievePlayerData(event.whoClicked.uniqueId).fuel < recipe.requiredFuel) {
 			event.whoClicked.sendMessage(Component.text("You need more fuel", NamedTextColor.RED))
@@ -138,11 +139,13 @@ class CraftingMenu(
 
 		if(isPreview) {
 			val requiredItems = previewRecipe!!.shape.items.toMutableList()
-			event.whoClicked.inventory.contents.forEach { item ->
+			event.whoClicked.inventory.contents.forEachIndexed { i, item ->
 				var toRemove: RecipeShape.CraftingEntry? = null
 				requiredItems.forEach loop@ {
 					if(item?.type?.equals(it.item.type) == true) {
 						toRemove = it
+						takenItems.add(item)
+						event.whoClicked.inventory.setItem(i, null)
 						return@loop
 					}
 				}
@@ -173,6 +176,8 @@ class CraftingMenu(
 				inventory.setItem(TIME_SLOT.getIndex(1), timeItem.apply {
 					editMeta { it.lore(emptyList()) }
 				})
+				event.whoClicked.inventory.addItem(*takenItems.toTypedArray())
+				updateFuelPercent(event)
 				task?.cancel()
 				return@Runnable
 			}
