@@ -82,7 +82,7 @@ class CraftingMenu(
 
 		val recipeItem = ItemStack(Material.BOOK)
 		addSingleItem(recipeItem.toGuiItem(), RECIPE_SLOT) {
-			// TODO: Link with recipe menu
+			RecipesMenu(recipeManager).show(it.whoClicked)
 		}
 
 		val cancelItem: ItemStack = ItemStack(Material.RED_STAINED_GLASS_PANE).apply {

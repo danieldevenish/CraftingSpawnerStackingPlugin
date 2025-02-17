@@ -42,7 +42,7 @@ class RecipeManager {
 		}
 	}
 
-	private val registeredRecipes: List<CustomRecipe> = Files.list(RECIPE_FOLDER)
+	val registeredRecipes: List<CustomRecipe> = Files.list(RECIPE_FOLDER)
 		.toList()
 		.filter { it.isRegularFile() }
 		.filter { it.name.endsWith(".yml") }
