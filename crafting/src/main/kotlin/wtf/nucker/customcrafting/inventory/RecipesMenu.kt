@@ -9,6 +9,7 @@ import com.github.stefvanschie.inventoryframework.pane.util.Slot
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Material
+import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.inventory.ItemStack
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
@@ -71,6 +72,11 @@ class RecipesMenu(
 			if(it.currentItem?.isSimilar(bgItem) == true) {
 				it.isCancelled = true
 			}
+		}
+		println("FUCK")
+
+		setOnClose {
+			if(it.reason == InventoryCloseEvent.Reason.PLAYER) CraftingMenu(recipeManager, storage).show(it.player)
 		}
 	}
 }

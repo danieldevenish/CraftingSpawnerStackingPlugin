@@ -9,6 +9,7 @@ import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.event.inventory.InventoryClickEvent
+import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.scheduler.BukkitTask
 import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
@@ -125,6 +126,18 @@ class CraftingMenu(
 		addSingleItem(startItem.toGuiItem(), START_SLOT, onClick = ::startCraft)
 
 		setOnGlobalClick(::updateFuelPercent)
+		setOnClose {
+			it.inventory.getItem(OUTPUT_SLOT.getIndex(1))?.apply { it.player.inventory.addItem(this) }
+			if(!isPreview) {
+				ENTRY_SLOTS.forEach { slot ->
+					it.inventory.getItem(slot.getIndex(1))?.apply { it.player.inventory.addItem(this) }
+				}
+				return@setOnClose
+			}
+
+			// Open normal crafting menu if in preview and player closes
+			if(it.reason == InventoryCloseEvent.Reason.PLAYER) CraftingMenu(recipeManager, storage).show(it.player)
+		}
 	}
 
 	private fun startCraft(event: InventoryClickEvent) {
