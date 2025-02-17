@@ -13,9 +13,9 @@ import kotlin.io.path.absolutePathString
 
 object ConfigManager {
 	private val serializers: TypeSerializerCollection = TypeSerializerCollection.builder()
-		.register(LocationAdapter())
-		.register(EnchantmentAdapter())
-		.register(ItemStackAdapter())
+		.registerAdapter(LocationAdapter())
+		.registerAdapter(EnchantmentAdapter())
+		.registerAdapter(ItemStackAdapter())
 		.register(Component::class.java, ComponentSerializer())
 		.build()
 

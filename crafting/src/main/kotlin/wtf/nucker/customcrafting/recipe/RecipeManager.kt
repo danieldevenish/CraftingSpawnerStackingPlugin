@@ -4,7 +4,7 @@ import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.spongepowered.configurate.serialize.TypeSerializerCollection
 import wtf.nucker.core.config.ConfigManager
-import wtf.nucker.core.config.adapter.register
+import wtf.nucker.core.config.adapter.registerAdapter
 import wtf.nucker.customcrafting.CustomCrafting.Companion.CONFIG_FOLDER
 import wtf.nucker.customcrafting.recipe.shape.FluidRecipeShape
 import wtf.nucker.customcrafting.recipe.shape.RecipeShape
@@ -19,7 +19,7 @@ class RecipeManager {
 		private val RECIPE_FOLDER = CONFIG_FOLDER.resolve("recipes")
 	}
 
-	private val extraSerializers = TypeSerializerCollection.builder().register(RecipeShapeAdapter()).build()
+	private val extraSerializers = TypeSerializerCollection.builder().registerAdapter(RecipeShapeAdapter()).build()
 
 	init {
 		if(RECIPE_FOLDER.notExists()) Files.createDirectory(RECIPE_FOLDER)

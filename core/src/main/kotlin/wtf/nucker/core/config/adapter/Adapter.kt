@@ -7,7 +7,7 @@ interface Adapter<T>: TypeSerializer<T> {
 	val type: Class<T>
 }
 
-fun <T> TypeSerializerCollection.Builder.register(adapter: Adapter<T>): TypeSerializerCollection.Builder {
+fun <T> TypeSerializerCollection.Builder.registerAdapter(adapter: Adapter<T>): TypeSerializerCollection.Builder {
 	this.register(adapter.type, adapter)
 	return this
 }
