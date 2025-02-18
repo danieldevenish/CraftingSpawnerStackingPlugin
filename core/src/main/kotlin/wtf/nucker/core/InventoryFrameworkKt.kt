@@ -25,8 +25,10 @@ object InventoryFrameworkKt {
 		backgroundPane.addItem(item)
 		backgroundPane.setRepeat(true)
 		backgroundPane.setOnClick {
-			it.isCancelled = cancelled
-			onClick(it)
+			if(it.currentItem?.isSimilar(item.item) == true) {
+				it.isCancelled = cancelled
+				onClick(it)
+			}
 		}
 		addPane(backgroundPane)
 	}

@@ -1,10 +1,8 @@
 package wtf.nucker.customcrafting.recipe.shape
 
 import org.bukkit.inventory.ItemStack
-import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
-@ConfigSerializable
-data class RigidRecipeShape(val items: List<RecipeShape.CraftingEntry> = emptyList()) : RecipeShape {
+data class RigidRecipeShape(override val items: List<RecipeShape.CraftingEntry>) : RecipeShape {
 
 	init {
 		if(items.size != 9) throw IllegalArgumentException("Given invalid number items for rigid recipe. Must be exactly 9.")
