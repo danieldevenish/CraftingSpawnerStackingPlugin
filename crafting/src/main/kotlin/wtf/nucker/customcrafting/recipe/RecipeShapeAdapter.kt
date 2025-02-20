@@ -14,10 +14,11 @@ class RecipeShapeAdapter : Adapter<RecipeShape> {
 	override fun deserialize(type: Type, node: ConfigurationNode): RecipeShape? {
 		if(node.raw() == null) return null
 
+		val items: List<MatchItem> = node.node("items").getList(MatchItem::class.java)!!
 		return if(node.node("type").string == "rigid") {
-			RigidRecipeShape(node.node("items").getList(RecipeShape.CraftingEntry::class.java)!! ?: emptyList())
+			RigidRecipeShape(items)
 		} else {
-			FluidRecipeShape(node.node("items").getList(RecipeShape.CraftingEntry::class.java)!! ?: emptyList())
+			FluidRecipeShape(items)
 		}
 	}
 

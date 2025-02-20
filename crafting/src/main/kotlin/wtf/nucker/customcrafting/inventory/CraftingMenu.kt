@@ -20,8 +20,8 @@ import wtf.nucker.core.InventoryFrameworkKt.toHolder
 import wtf.nucker.customcrafting.data.PlayerData
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.recipe.CustomRecipe
+import wtf.nucker.customcrafting.recipe.MatchItem
 import wtf.nucker.customcrafting.recipe.RecipeManager
-import wtf.nucker.customcrafting.recipe.shape.RecipeShape
 import kotlin.math.floor
 
 class CraftingMenu(
@@ -53,6 +53,7 @@ class CraftingMenu(
 
 	private var fuelPercent = 0
 	private var crafting = false
+	private var currentTool: ItemStack? = null
 
 	private val percentPane: StaticPane = StaticPane(0, 1, 1, 4, Priority.HIGH)
 	private val emptyItem: ItemStack = ItemStack(Material.WHITE_STAINED_GLASS_PANE)
@@ -95,8 +96,21 @@ class CraftingMenu(
 		addPane(percentPane)
 
 		val toolItem = ItemStack(Material.SMITHING_TABLE)
-		addSingleItem(toolItem.toGuiItem(), TOOL_SLOT) {
-			// TODO: tool feature
+		addSingleItem(toolItem.toGuiItem(), TOOL_SLOT, cancelled = false) {
+			if(currentTool == null) {
+				currentTool = it.cursor.clone()
+				it.currentItem = null
+				return@addSingleItem
+			}
+			if(it.cursor.type != Material.AIR) {
+				currentTool = it.cursor.clone()
+				return@addSingleItem
+			}
+			it.isCancelled = true
+			it.whoClicked.inventory.addItem(currentTool!!.clone())
+			inventory.setItem(TOOL_SLOT.getIndex(1), toolItem)
+			currentTool = null
+
 		}
 
 		val recipeItem = ItemStack(Material.BOOK)
@@ -147,7 +161,7 @@ class CraftingMenu(
 
 	private fun startCraft(event: InventoryClickEvent) {
 		val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
-		val recipe = recipeManager.processCraft(input) ?: return
+		val recipe = recipeManager.processCraft(input, currentTool) ?: return
 		val takenItems: MutableList<ItemStack> = mutableListOf()
 
 		if(storage.retrievePlayerData(event.whoClicked.uniqueId).fuel < recipe.requiredFuel) {
@@ -158,7 +172,7 @@ class CraftingMenu(
 		if(isPreview) {
 			val requiredItems = previewRecipe!!.shape.items.toMutableList()
 			event.whoClicked.inventory.contents.forEachIndexed { i, item ->
-				var toRemove: RecipeShape.CraftingEntry? = null
+				var toRemove: MatchItem? = null
 				requiredItems.forEach loop@ {
 					if(item?.type?.equals(it.item.type) == true) {
 						toRemove = it
@@ -222,7 +236,7 @@ class CraftingMenu(
 	private fun updateFuelPercent(playerData: PlayerData) {
 		Bukkit.getScheduler().runTask(plugin, Runnable {
 			val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
-			val recipe = recipeManager.processCraft(input)
+			val recipe = recipeManager.processCraft(input, currentTool)
 
 			if(recipe != null) {
 				val cost = recipe.requiredFuel
