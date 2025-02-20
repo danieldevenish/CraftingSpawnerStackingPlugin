@@ -20,8 +20,8 @@ import wtf.nucker.core.InventoryFrameworkKt.toHolder
 import wtf.nucker.customcrafting.data.PlayerData
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.recipe.CustomRecipe
+import wtf.nucker.customcrafting.recipe.MatchItem
 import wtf.nucker.customcrafting.recipe.RecipeManager
-import wtf.nucker.customcrafting.recipe.shape.RecipeShape
 import kotlin.math.floor
 
 class CraftingMenu(
@@ -158,7 +158,7 @@ class CraftingMenu(
 		if(isPreview) {
 			val requiredItems = previewRecipe!!.shape.items.toMutableList()
 			event.whoClicked.inventory.contents.forEachIndexed { i, item ->
-				var toRemove: RecipeShape.CraftingEntry? = null
+				var toRemove: MatchItem? = null
 				requiredItems.forEach loop@ {
 					if(item?.type?.equals(it.item.type) == true) {
 						toRemove = it

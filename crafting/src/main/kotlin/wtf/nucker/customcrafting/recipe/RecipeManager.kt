@@ -7,7 +7,6 @@ import wtf.nucker.core.config.ConfigManager
 import wtf.nucker.core.config.adapter.registerAdapter
 import wtf.nucker.customcrafting.CustomCrafting.Companion.CONFIG_FOLDER
 import wtf.nucker.customcrafting.recipe.shape.FluidRecipeShape
-import wtf.nucker.customcrafting.recipe.shape.RecipeShape
 import java.nio.file.Files
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.name
@@ -27,7 +26,7 @@ class RecipeManager {
 			val recipe = CustomRecipe(
 				25,
 				15,
-				FluidRecipeShape(listOf(RecipeShape.CraftingEntry(ItemStack(Material.DIAMOND)))),
+				FluidRecipeShape(listOf(MatchItem(ItemStack(Material.DIAMOND)))),
 				ItemStack(Material.NETHERITE_INGOT)
 			)
 			val loader =
