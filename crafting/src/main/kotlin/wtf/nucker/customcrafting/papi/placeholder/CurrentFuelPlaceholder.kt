@@ -4,7 +4,7 @@ import org.bukkit.OfflinePlayer
 import wtf.nucker.core.placeholder.Placeholder
 import wtf.nucker.customcrafting.data.storage.DataStorage
 
-class FuelPlaceholder(private val storage: DataStorage) : Placeholder {
+class CurrentFuelPlaceholder(private val storage: DataStorage) : Placeholder {
 
 	override fun match(placeholder: String): Boolean {
 		return placeholder.lowercase() == "fuel"

@@ -219,9 +219,17 @@ class CraftingMenu(
 				})
 				inventory.setItem(OUTPUT_SLOT.getIndex(1), recipe.result)
 				crafting = false
+
+				val data = storage.retrievePlayerData(event.whoClicked.uniqueId)
+				data.timeRemaining = null
+				storage.updatePlayerData(event.whoClicked.uniqueId, data)
+
 				task?.cancel()
 				return@Runnable
 			}
+			val data = storage.retrievePlayerData(event.whoClicked.uniqueId)
+			data.timeRemaining = time
+			storage.updatePlayerData(event.whoClicked.uniqueId, data)
 
 			inventory.setItem(TIME_SLOT.getIndex(1), timeItem.apply {
 				editMeta { it.lore(listOf(Component.text("Crafting with ${time}s remaing", NamedTextColor.YELLOW))) }
