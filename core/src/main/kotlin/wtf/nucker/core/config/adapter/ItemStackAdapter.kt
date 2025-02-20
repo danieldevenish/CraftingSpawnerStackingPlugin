@@ -24,7 +24,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		val schema = node.get(ItemStackYamlSchema::class)!!
 		val item: ItemStack = when (schema.type) {
 			ItemStackYamlSchema.ItemType.ECO_ITEM -> Items.lookup(schema.id).item
-			ItemStackYamlSchema.ItemType.ECO_ARMOR -> ArmorSets.getByID(schema.id)!!.getItemStack(schema.armorSlot!!)
+			ItemStackYamlSchema.ItemType.ECO_ARMOR -> ArmorSets.getByID(schema.id)!!.getItemStack(ArmorSlot.getSlot(schema.armorSlot!!)!!)
 			ItemStackYamlSchema.ItemType.ITEM_ADDER -> CustomStack.getInstance(schema.id)!!.itemStack
 			ItemStackYamlSchema.ItemType.NEXO -> NexoItems.itemFromId(schema.id)?.build()!!
 			ItemStackYamlSchema.ItemType.MINECRAFT -> ItemStack(Material.valueOf(schema.id)).also { item ->
@@ -81,7 +81,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 	data class ItemStackYamlSchema(
 		val type: ItemType = ItemType.MINECRAFT,
 		val id: String = Material.GRASS_BLOCK.name,
-		val armorSlot: ArmorSlot? = null,
+		val armorSlot: String? = null,
 		val meta: ItemMetaSchema? = ItemMetaSchema()
 		) {
 
