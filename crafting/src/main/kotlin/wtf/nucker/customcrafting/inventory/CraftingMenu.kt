@@ -22,13 +22,14 @@ import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.recipe.CustomRecipe
 import wtf.nucker.customcrafting.recipe.MatchItem
 import wtf.nucker.customcrafting.recipe.RecipeManager
+import java.util.*
 import kotlin.math.floor
 
 class CraftingMenu(
 	private val recipeManager: RecipeManager,
 	private val storage: DataStorage,
 	private val previewRecipe: CustomRecipe? = null,
-	previewData: PlayerData? = null
+	previewData: Pair<PlayerData, UUID>? = null
 ) : ChestGui(6, Component.text(if(previewRecipe == null) "Crafting" else "Previewing ${previewRecipe.result.type.name}", NamedTextColor.BLACK).toHolder()) {
 
 	private companion object {
@@ -81,7 +82,7 @@ class CraftingMenu(
 				if(crafting || isPreview) it.isCancelled = true
 			}
 		}
-		if(isPreview) updateFuelPercent(previewData!!)
+		if(isPreview) updateFuelPercent(previewData!!.first, previewData.second)
 		addSingleItem(blankItem.toGuiItem(), OUTPUT_SLOT, cancelled = false) {
 			if(inventory.getItem(OUTPUT_SLOT.getIndex(1))?.type in listOf(null, Material.AIR)) it.isCancelled = true
 		}
@@ -239,9 +240,10 @@ class CraftingMenu(
 		}, 0L, 20L)
 	}
 
-	private fun updateFuelPercent(event: InventoryClickEvent) = updateFuelPercent(storage.retrievePlayerData(event.whoClicked.uniqueId))
+	private fun updateFuelPercent(event: InventoryClickEvent) =
+		updateFuelPercent(storage.retrievePlayerData(event.whoClicked.uniqueId), event.whoClicked.uniqueId)
 
-	private fun updateFuelPercent(playerData: PlayerData) {
+	private fun updateFuelPercent(playerData: PlayerData, uuid: UUID) {
 		Bukkit.getScheduler().runTask(plugin, Runnable {
 			val input = ENTRY_SLOTS.map { inventory.getItem(it.getIndex(1)) ?: ItemStack(Material.AIR) }
 			val recipe = recipeManager.processCraft(input, currentTool)
@@ -249,9 +251,12 @@ class CraftingMenu(
 			if(recipe != null) {
 				val cost = recipe.requiredFuel
 				fuelPercent = floor((playerData.fuel.toDouble() / cost.toDouble()).coerceAtMost(1.0) * 4.0).toInt()
+				playerData.currentRequiredFuel = cost
 			} else {
 				fuelPercent = 0
+				playerData.currentRequiredFuel = null
 			}
+			storage.updatePlayerData(uuid, playerData)
 
 			repeat(4) { i ->
 				inventory.setItem(Slot.fromXY(0, 4 - i).getIndex(1), if(i + 1 <= fuelPercent) fullItem else emptyItem)
