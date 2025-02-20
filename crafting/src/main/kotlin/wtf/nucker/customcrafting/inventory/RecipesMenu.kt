@@ -36,7 +36,12 @@ class RecipesMenu(
 				}
 			}.toGuiItem { event ->
 				event.isCancelled = true
-				CraftingMenu(recipeManager, storage, it, storage.retrievePlayerData(event.whoClicked.uniqueId)).show(event.whoClicked)
+				CraftingMenu(
+					recipeManager,
+					storage,
+					it,
+					storage.retrievePlayerData(event.whoClicked.uniqueId) to event.whoClicked.uniqueId
+				).show(event.whoClicked)
 			}
 		}
 

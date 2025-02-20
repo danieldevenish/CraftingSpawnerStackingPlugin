@@ -7,6 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin
 import wtf.nucker.customcrafting.command.CraftCommand
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.data.storage.YamlStorage
+import wtf.nucker.customcrafting.papi.CraftingPAPIExpansion
 import wtf.nucker.customcrafting.recipe.RecipeManager
 import java.nio.file.Files
 import java.nio.file.Path
@@ -36,6 +37,10 @@ class CustomCrafting : JavaPlugin() {
 		recipeManager = RecipeManager()
 
 		commands()
+
+		if(Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+			CraftingPAPIExpansion(this, storage).register()
+		}
 	}
 
 	override fun onDisable() {
