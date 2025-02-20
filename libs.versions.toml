@@ -17,6 +17,7 @@ ecoarmor = "8.71.2"
 ecomobs = "10.17.0"
 mythicmobs = "5.6.1"
 nexo = "0.7.0"
+itemsAdder = "4.0.2-beta-release-11"
 
 
 [libraries]
@@ -40,5 +41,6 @@ eco-armor = { module = "com.willfp:EcoArmor", version.ref= "ecoarmor" }
 eco-mobs = { module = "com.willfp:EcoMobs", version.ref = "ecomobs" }
 mythicmobs = { module = "io.lumine:Mythic-Dist", version.ref = "mythicmobs" }
 nexo = { module = "com.nexomc:nexo", version.ref = "nexo" }
+itemsAdder = { module = "dev.lone:api-itemsadder", version.ref = "itemsAdder" }
 
 [bundles]

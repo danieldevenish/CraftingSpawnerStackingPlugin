@@ -1,6 +1,10 @@
 package wtf.nucker.core.config.adapter
 
+import com.nexomc.nexo.api.NexoItems
 import com.willfp.eco.core.items.Items
+import com.willfp.ecoarmor.sets.ArmorSets
+import com.willfp.ecoarmor.sets.ArmorSlot
+import dev.lone.itemsadder.api.CustomStack
 import net.kyori.adventure.text.Component
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
@@ -18,22 +22,23 @@ class ItemStackAdapter : Adapter<ItemStack> {
 	override fun deserialize(type: Type, node: ConfigurationNode): ItemStack? {
 		if(node.isNull) return null
 		val schema = node.get(ItemStackYamlSchema::class)!!
-		val item: ItemStack
-		if(schema.type == ItemStackYamlSchema.ItemType.ECO) {
-			item = Items.lookup(schema.id).item
-		} else {
-			item = ItemStack(Material.valueOf(schema.id))
-
-			schema.meta?.apply {
-				item.amount = amount
-				item.editMeta {
-					it.itemName(name)
-					it.lore(lore)
-					it.setCustomModelData(modelData)
-					enchantments.forEach { (enchant, level) ->
-						it.addEnchant(enchant, level, true)
+		val item: ItemStack = when (schema.type) {
+			ItemStackYamlSchema.ItemType.ECO_ITEM -> Items.lookup(schema.id).item
+			ItemStackYamlSchema.ItemType.ECO_ARMOR -> ArmorSets.getByID(schema.id)!!.getItemStack(schema.armorSlot!!)
+			ItemStackYamlSchema.ItemType.ITEM_ADDER -> CustomStack.getInstance(schema.id)!!.itemStack
+			ItemStackYamlSchema.ItemType.NEXO -> NexoItems.itemFromId(schema.id)?.build()!!
+			ItemStackYamlSchema.ItemType.MINECRAFT -> ItemStack(Material.valueOf(schema.id)).also { item ->
+				schema.meta?.apply {
+					item.amount = amount
+					item.editMeta {
+						it.itemName(name)
+						it.lore(lore)
+						it.setCustomModelData(modelData)
+						enchantments.forEach { (enchant, level) ->
+							it.addEnchant(enchant, level, true)
+						}
+						it.addItemFlags(*flags.toTypedArray())
 					}
-					it.addItemFlags(*flags.toTypedArray())
 				}
 			}
 		}
@@ -49,7 +54,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		try {
 			Items.getCustomItem(item)?.apply {
 				node.set(ItemStackYamlSchema(
-					ItemStackYamlSchema.ItemType.ECO,
+					ItemStackYamlSchema.ItemType.ECO_ITEM,
 					key.key,
 					null
 				))
@@ -60,6 +65,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 		node.set(ItemStackYamlSchema(
 			ItemStackYamlSchema.ItemType.MINECRAFT,
 			item.type.name,
+			null,
 			ItemStackYamlSchema.ItemMetaSchema(
 				item.itemMeta?.itemName(),
 				item.itemMeta?.lore(),
@@ -75,6 +81,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 	data class ItemStackYamlSchema(
 		val type: ItemType = ItemType.MINECRAFT,
 		val id: String = Material.GRASS_BLOCK.name,
+		val armorSlot: ArmorSlot? = null,
 		val meta: ItemMetaSchema? = ItemMetaSchema()
 		) {
 
@@ -90,7 +97,10 @@ class ItemStackAdapter : Adapter<ItemStack> {
 
 		enum class ItemType {
 			MINECRAFT,
-			ECO
+			ECO_ITEM,
+			ECO_ARMOR,
+			ITEM_ADDER,
+			NEXO
 		}
 	}
 }
