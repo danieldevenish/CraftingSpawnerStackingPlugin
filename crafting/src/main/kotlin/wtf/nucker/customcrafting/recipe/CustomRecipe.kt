@@ -10,6 +10,7 @@ import wtf.nucker.customcrafting.recipe.shape.RecipeShape
 data class CustomRecipe(
 	val requiredFuel: Int = 50,
 	val requiredTime: Int = 20,
+	val requiredTool: MatchItem? = null,
 	val shape: RecipeShape = FluidRecipeShape(MutableList(8) { MatchItem.blank() }.apply { add(
 		MatchItem()) }),
 	val result: ItemStack = ItemStack(Material.STONE),

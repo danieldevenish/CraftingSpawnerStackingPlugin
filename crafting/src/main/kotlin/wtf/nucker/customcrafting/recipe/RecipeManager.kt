@@ -26,6 +26,7 @@ class RecipeManager {
 			val recipe = CustomRecipe(
 				25,
 				15,
+				MatchItem(ItemStack(Material.DIAMOND_PICKAXE)),
 				FluidRecipeShape(listOf(MatchItem(ItemStack(Material.DIAMOND)))),
 				ItemStack(Material.NETHERITE_INGOT)
 			)
@@ -49,5 +50,9 @@ class RecipeManager {
 			ConfigManager.loadConfig<CustomRecipe>(it.name, RECIPE_FOLDER, extraSerializers)
 		}
 
-	fun processCraft(input: List<ItemStack>): CustomRecipe? = registeredRecipes.firstOrNull { it.shape.calculateCraft(input) }
+	fun processCraft(input: List<ItemStack>, tool: ItemStack?): CustomRecipe? {
+		return registeredRecipes
+			.filter { it.requiredTool == null || it.requiredTool.item.type == tool?.type }
+			.firstOrNull { it.shape.calculateCraft(input) }
+	}
 }
