@@ -1,4 +1,4 @@
-package plugin
+package wtf.nucker.core.plugin
 
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.anyExecutor

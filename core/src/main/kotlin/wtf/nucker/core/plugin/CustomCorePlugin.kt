@@ -1,4 +1,4 @@
-package plugin
+package wtf.nucker.core.plugin
 
 import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIBukkitConfig

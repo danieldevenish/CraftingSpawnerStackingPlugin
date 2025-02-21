@@ -1,5 +1,5 @@
 plugins {
-    id("convention.paper-project")
+    id("convention.paper-plugin")
 }
 
 repositories {
@@ -20,4 +20,10 @@ dependencies {
     compileOnly(libs.eco.armor)
     compileOnly(libs.nexo)
     compileOnly(libs.itemsAdder)
+}
+
+paper {
+    name = "CustomCore"
+    main = "wtf.nucker.core.plugin.CustomCorePlugin"
+    version = getVersion().toString()
 }

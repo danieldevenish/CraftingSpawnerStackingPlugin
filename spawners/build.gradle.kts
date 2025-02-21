@@ -44,6 +44,10 @@ paper {
     main = "wtf.nucker.customspawners.CustomSpawners"
     version = getVersion().toString()
     serverDependencies {
+        register("CustomCore") {
+            required = false
+            load = PaperPluginDescription.RelativeLoadOrder.BEFORE
+        }
         register("PlaceholderAPI") {
             required = false
             load = PaperPluginDescription.RelativeLoadOrder.BEFORE
