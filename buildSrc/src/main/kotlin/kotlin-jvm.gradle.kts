@@ -2,6 +2,9 @@ package convention
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+val unifiedVersion: String by gradle.extra
+version = unifiedVersion
+
 plugins {
 	kotlin("jvm")
 	id("com.gradleup.shadow")

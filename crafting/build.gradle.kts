@@ -5,8 +5,6 @@ plugins {
     id("convention.paper-plugin")
 }
 
-version = "1.0.1-SNAPSHOT"
-
 repositories {
     maven("https://repo.extendedclip.com/releases/")
     maven("https://repo.auxilor.io/repository/maven-public/")
