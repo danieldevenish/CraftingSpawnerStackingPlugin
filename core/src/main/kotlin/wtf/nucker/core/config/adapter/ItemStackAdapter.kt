@@ -76,7 +76,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 					null
 				))
 			}
-		} catch (_: NullPointerException) {} // No ecoitems insta;
+		} catch (_: NoClassDefFoundError) {} // No ecoitems insta;
 
 		node.set(ItemStackYamlSchema(
 			ItemStackYamlSchema.ItemType.MINECRAFT,

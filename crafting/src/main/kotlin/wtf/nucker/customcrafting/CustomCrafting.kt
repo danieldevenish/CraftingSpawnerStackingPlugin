@@ -4,7 +4,10 @@ import dev.jorel.commandapi.CommandAPI
 import dev.jorel.commandapi.CommandAPIBukkitConfig
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
+import wtf.nucker.core.config.ConfigManager
 import wtf.nucker.customcrafting.command.CraftCommand
+import wtf.nucker.customcrafting.config.MessagesConfig
+import wtf.nucker.customcrafting.config.SettingsConfig
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.data.storage.YamlStorage
 import wtf.nucker.customcrafting.papi.CraftingPAPIExpansion
@@ -20,7 +23,8 @@ class CustomCrafting : JavaPlugin() {
 	}
 
 	private lateinit var storage: DataStorage
-
+	private lateinit var settings: SettingsConfig
+	private lateinit var messages: MessagesConfig
 	private lateinit var recipeManager: RecipeManager
 
 	override fun onLoad() {
@@ -35,6 +39,8 @@ class CustomCrafting : JavaPlugin() {
 	override fun onEnable() {
 		storage = YamlStorage()
 		recipeManager = RecipeManager()
+		settings = ConfigManager.loadConfig<SettingsConfig>("config.yml", CONFIG_FOLDER)
+		messages = ConfigManager.loadConfig<MessagesConfig>("messages.yml", CONFIG_FOLDER)
 
 		commands()
 
@@ -49,6 +55,6 @@ class CustomCrafting : JavaPlugin() {
 
 	private fun commands() {
 		CommandAPI.onEnable()
-		CraftCommand(recipeManager, storage)
+		CraftCommand(recipeManager, storage, settings, messages)
 	}
 }
