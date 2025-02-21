@@ -11,7 +11,7 @@ import wtf.nucker.customcrafting.recipe.RecipeManager
 class CraftCommand(recipeManager: RecipeManager, dataStorage: DataStorage, config: SettingsConfig, messages: MessagesConfig) {
 
 	init {
-		commandTree("craft") {
+		commandTree("construct") {
 			playerExecutor { sender, _ ->
 				val menu = CraftingMenu(recipeManager, dataStorage, config.menus, messages)
 				menu.show(sender)
