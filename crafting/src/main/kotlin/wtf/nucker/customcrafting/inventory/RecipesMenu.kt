@@ -14,6 +14,7 @@ import org.bukkit.inventory.ItemStack
 import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
+import wtf.nucker.customcrafting.config.MessagesConfig
 import wtf.nucker.customcrafting.config.SettingsConfig
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.recipe.RecipeManager
@@ -21,7 +22,8 @@ import wtf.nucker.customcrafting.recipe.RecipeManager
 class RecipesMenu(
 	private val recipeManager: RecipeManager,
 	private val storage: DataStorage,
-	private val menuConfig: SettingsConfig.MenusConfig
+	private val menuConfig: SettingsConfig.MenusConfig,
+	private val messages: MessagesConfig
 	) : ChestGui(6, menuConfig.recipeMenu.title.toHolder()) {
 
 		companion object {
@@ -48,6 +50,7 @@ class RecipesMenu(
 					recipeManager,
 					storage,
 					menuConfig,
+					messages,
 					it,
 					storage.retrievePlayerData(event.whoClicked.uniqueId) to event.whoClicked.uniqueId
 				).show(event.whoClicked)
@@ -83,7 +86,7 @@ class RecipesMenu(
 			if(it.reason == InventoryCloseEvent.Reason.PLAYER) {
 				it.player.closeInventory()
 				Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-					CraftingMenu(recipeManager, storage, menuConfig).show(it.player)
+					CraftingMenu(recipeManager, storage, menuConfig, messages).show(it.player)
 				}, 1L)
 			}
 		}

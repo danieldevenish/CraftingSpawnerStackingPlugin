@@ -12,11 +12,13 @@ import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.inventory.InventoryCloseEvent
 import org.bukkit.inventory.ItemStack
 import org.bukkit.scheduler.BukkitTask
+import wtf.nucker.core.ComponentsKt.placeholderAPI
 import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.core.InventoryFrameworkKt.getIndex
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
+import wtf.nucker.customcrafting.config.MessagesConfig
 import wtf.nucker.customcrafting.config.SettingsConfig
 import wtf.nucker.customcrafting.data.PlayerData
 import wtf.nucker.customcrafting.data.storage.DataStorage
@@ -30,6 +32,7 @@ class CraftingMenu(
 	private val recipeManager: RecipeManager,
 	private val storage: DataStorage,
 	private val menuConfig: SettingsConfig.MenusConfig,
+	private val messages: MessagesConfig,
 	private val previewRecipe: CustomRecipe? = null,
 	previewData: Pair<PlayerData, UUID>? = null
 ) : ChestGui(6, (if(previewRecipe == null) menuConfig.craftingMenu.craftingTitle else menuConfig.craftingMenu.previewTitle).toHolder()) {
@@ -117,7 +120,7 @@ class CraftingMenu(
 		}
 
 		addSingleItem(config.recipeItem.toGuiItem(), RECIPE_SLOT) {
-			RecipesMenu(recipeManager, storage, menuConfig).show(it.whoClicked)
+			RecipesMenu(recipeManager, storage, menuConfig, messages).show(it.whoClicked)
 		}
 
 		addSingleItem(config.cancelItem.toGuiItem(), CANCEL_SLOT) {
@@ -140,7 +143,7 @@ class CraftingMenu(
 			if(it.reason == InventoryCloseEvent.Reason.PLAYER) {
 				it.player.closeInventory()
 				Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-					RecipesMenu(recipeManager, storage, menuConfig).show(it.player)
+					RecipesMenu(recipeManager, storage, menuConfig, messages).show(it.player)
 				}, 1L)
 			}
 		}
@@ -152,7 +155,7 @@ class CraftingMenu(
 		val takenItems: MutableList<ItemStack> = mutableListOf()
 
 		if(storage.retrievePlayerData(event.whoClicked.uniqueId).fuel < recipe.requiredFuel) {
-			event.whoClicked.sendMessage(Component.text("You need more fuel", NamedTextColor.RED))
+			event.whoClicked.sendMessage(messages.moreFuelRequired.placeholderAPI(event.whoClicked))
 			return
 		}
 
@@ -172,7 +175,7 @@ class CraftingMenu(
 				toRemove = null
 			}
 			if(requiredItems.isNotEmpty()) {
-				event.whoClicked.sendMessage(Component.text("You are missing some items", NamedTextColor.RED))
+				event.whoClicked.sendMessage(messages.moreFuelRequired.placeholderAPI(event.whoClicked))
 				return
 			}
 		}
