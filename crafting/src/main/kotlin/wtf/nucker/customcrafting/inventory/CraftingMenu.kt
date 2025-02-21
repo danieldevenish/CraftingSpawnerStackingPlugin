@@ -17,6 +17,7 @@ import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
 import wtf.nucker.core.InventoryFrameworkKt.getIndex
 import wtf.nucker.core.InventoryFrameworkKt.toGuiItem
 import wtf.nucker.core.InventoryFrameworkKt.toHolder
+import wtf.nucker.customcrafting.config.SettingsConfig
 import wtf.nucker.customcrafting.data.PlayerData
 import wtf.nucker.customcrafting.data.storage.DataStorage
 import wtf.nucker.customcrafting.recipe.CustomRecipe
@@ -28,9 +29,10 @@ import kotlin.math.floor
 class CraftingMenu(
 	private val recipeManager: RecipeManager,
 	private val storage: DataStorage,
+	private val menuConfig: SettingsConfig.MenusConfig,
 	private val previewRecipe: CustomRecipe? = null,
 	previewData: Pair<PlayerData, UUID>? = null
-) : ChestGui(6, Component.text(if(previewRecipe == null) "Crafting" else "Previewing ${previewRecipe.result.type.name}", NamedTextColor.BLACK).toHolder()) {
+) : ChestGui(6, (if(previewRecipe == null) menuConfig.craftingMenu.craftingTitle else menuConfig.craftingMenu.previewTitle).toHolder()) {
 
 	private companion object {
 		val OUTPUT_SLOT = Slot.fromXY(7, 2)
@@ -39,7 +41,6 @@ class CraftingMenu(
 		val ENTRY_SLOTS = List(ENTRY_LENGTH * ENTRY_HEIGHT) {
 			Slot.fromXY(3 + (it % ENTRY_LENGTH), 1 + (it / ENTRY_LENGTH))
 		}
-
 		val TOOL_SLOT = Slot.fromXY(2, 2)
 		val RECIPE_SLOT = Slot.fromXY(7, 5)
 
@@ -48,6 +49,8 @@ class CraftingMenu(
 		val TIME_SLOT = Slot.fromXY(4, 5)
 		val START_SLOT = Slot.fromXY(5, 5)
 	}
+
+	private val config = menuConfig.craftingMenu
 
 	private val isPreview: Boolean
 		get() = previewRecipe != null
@@ -96,8 +99,7 @@ class CraftingMenu(
 		percentPane.setOnClick { it.isCancelled = true }
 		addPane(percentPane)
 
-		val toolItem = ItemStack(Material.SMITHING_TABLE)
-		addSingleItem(toolItem.toGuiItem(), TOOL_SLOT, cancelled = false) {
+		addSingleItem(config.toolItem.toGuiItem(), TOOL_SLOT, cancelled = false) {
 			if(currentTool == null) {
 				currentTool = it.cursor.clone()
 				it.currentItem = null
@@ -109,36 +111,20 @@ class CraftingMenu(
 			}
 			it.isCancelled = true
 			it.whoClicked.inventory.addItem(currentTool!!.clone())
-			inventory.setItem(TOOL_SLOT.getIndex(1), toolItem)
+			inventory.setItem(TOOL_SLOT.getIndex(1), config.toolItem)
 			currentTool = null
 
 		}
 
-		val recipeItem = ItemStack(Material.BOOK)
-		addSingleItem(recipeItem.toGuiItem(), RECIPE_SLOT) {
-			RecipesMenu(recipeManager, storage).show(it.whoClicked)
+		addSingleItem(config.recipeItem.toGuiItem(), RECIPE_SLOT) {
+			RecipesMenu(recipeManager, storage, menuConfig).show(it.whoClicked)
 		}
 
-		val cancelItem: ItemStack = ItemStack(Material.RED_STAINED_GLASS_PANE).apply {
-			editMeta {
-				it.itemName(Component.text("Cancel", NamedTextColor.RED))
-				it.lore(listOf(
-					Component.text("Cancel crafting process", NamedTextColor.GRAY)
-				))
-			}
-		}
-		addSingleItem(cancelItem.toGuiItem(), CANCEL_SLOT) {
+		addSingleItem(config.cancelItem.toGuiItem(), CANCEL_SLOT) {
 			crafting = false
 		}
-
 		addSingleItem(timeItem.toGuiItem(), TIME_SLOT)
-		val startItem: ItemStack = ItemStack(Material.GREEN_STAINED_GLASS_PANE).apply {
-			editMeta {
-				it.itemName(Component.text("Start", NamedTextColor.RED))
-				Component.text("Start crafting process", NamedTextColor.GRAY)
-			}
-		}
-		addSingleItem(startItem.toGuiItem(), START_SLOT, onClick = ::startCraft)
+		addSingleItem(config.startItem.toGuiItem(), START_SLOT, onClick = ::startCraft)
 
 		setOnGlobalClick(::updateFuelPercent)
 		setOnClose {
@@ -154,7 +140,7 @@ class CraftingMenu(
 			if(it.reason == InventoryCloseEvent.Reason.PLAYER) {
 				it.player.closeInventory()
 				Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-					RecipesMenu(recipeManager, storage).show(it.player)
+					RecipesMenu(recipeManager, storage, menuConfig).show(it.player)
 				}, 1L)
 			}
 		}
