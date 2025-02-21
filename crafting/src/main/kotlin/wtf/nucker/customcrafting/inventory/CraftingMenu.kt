@@ -183,6 +183,10 @@ class CraftingMenu(
 		ENTRY_SLOTS.forEach {
 			inventory.setItem(it.getIndex(1), null)
 		}
+		storage.retrievePlayerData(event.whoClicked.uniqueId).apply {
+			fuel -= recipe.requiredFuel
+			storage.updatePlayerData(event.whoClicked.uniqueId, this)
+		}
 		updateFuelPercent(event)
 
 		var time: Int = recipe.requiredTime
