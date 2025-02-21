@@ -60,6 +60,22 @@ class ItemStackAdapter : Adapter<ItemStack> {
 				))
 				return@serialize
 			}
+			// TODO: eco armor
+			CustomStack.byItemStack(item)?.apply {
+				node.set(ItemStackYamlSchema(
+					ItemStackYamlSchema.ItemType.ECO_ITEM,
+					id,
+					null
+				))
+				return@serialize
+			}
+			NexoItems.idFromItem(item)?.apply {
+				node.set(ItemStackYamlSchema(
+					ItemStackYamlSchema.ItemType.ECO_ITEM,
+					this,
+					null
+				))
+			}
 		} catch (_: NullPointerException) {} // No ecoitems insta;
 
 		node.set(ItemStackYamlSchema(
