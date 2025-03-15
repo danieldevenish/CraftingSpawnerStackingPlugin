@@ -186,7 +186,9 @@ class SpawnerManager(
 		}
 
 		event.isDropItems = false
-		event.block.location.world.dropItemNaturally(event.block.location, itemToDrop)
+		repeat(spawner?.stackAmount ?: 1) {
+			event.block.location.world.dropItemNaturally(event.block.location, itemToDrop)
+		}
 	}
 
 	@EventHandler
