@@ -152,9 +152,10 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 			if(block.biome.key.namespace !in settings.conditions.biomeType && settings.conditions.biomeType.isNotEmpty()) return false
 			if(block.world.name !in settings.conditions.worlds && settings.conditions.worlds.isNotEmpty()) return false
 			if(!block.chunk.isLoaded) return false
-			if(!block.location.getNearbyPlayers(15.0).isEmpty()) return false
-
-			return true
+			val nearbyPlayers = Bukkit
+				.getScheduler()
+				.callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.location.getNearbyPlayers(15.0) }.get()
+			return nearbyPlayers.isEmpty()
 		}
 		return false
 	}
