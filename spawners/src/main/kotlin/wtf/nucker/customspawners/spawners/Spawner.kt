@@ -163,7 +163,9 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	internal fun trigger() {
 		val boosterModifier = if(System.currentTimeMillis() - boosterSet <  (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
 			booster?.quantityModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
-		} else 1.0 // 1.0 (no change) if booster has expired
+		} else { // 1.0 (no change) if booster has expired
+			1.0.also { booster = null }
+		}
 
 		// Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists and not expired
 		val amount = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * boosterModifier).toInt()
