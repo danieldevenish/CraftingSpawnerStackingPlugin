@@ -101,8 +101,16 @@ class SpawnerMenu(
 
 		val quantityItem = spawner.settings.quantityItem
 		quantityItem.editMeta {
-			it.itemName(it.itemName().placeholder("spawn_quantity", settings.spawnQuantity))
-			val newLore = it.lore()?.map { line -> line.placeholder("spawn_quantity", settings.spawnQuantity) }?.toMutableList() ?: mutableListOf()
+			it.itemName(
+				it.itemName()
+					.placeholder("spawn_quantity", settings.spawnQuantity)
+					.placeholder("spawner_stacking", spawner.stackAmount)
+			)
+			val newLore = it.lore()?.map { line ->
+				line
+					.placeholder("spawn_quantity", settings.spawnQuantity)
+					.placeholder("spawner_stacking", spawner.stackAmount)
+			}?.toMutableList() ?: mutableListOf()
 			it.lore(newLore)
 		}
 		addSingleItem(quantityItem.toGuiItem(), QUANTITY_ITEM_SLOT)
