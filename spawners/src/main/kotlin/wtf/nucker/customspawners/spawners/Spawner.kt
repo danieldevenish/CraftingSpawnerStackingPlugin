@@ -9,6 +9,7 @@ import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
 import org.bukkit.Bukkit
+import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.OfflinePlayer
 import org.bukkit.block.Block
@@ -190,7 +191,10 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	}
 
 	private fun runSpawn(spawn: SpawnerConfig.SpawnConfig) {
-		val location = area.generateRandomLocation()
+		var location: Location
+		do {
+			location = area.generateRandomLocation()
+		} while (location.block.isSolid && location.clone().add(0.0, 1.0, 0.0).block.isSolid)
 
 		when(spawn.type) {
 			SpawnerConfig.SpawnEntityType.MOB -> location.world.spawnEntity(location, EntityType.valueOf(spawn.id))
