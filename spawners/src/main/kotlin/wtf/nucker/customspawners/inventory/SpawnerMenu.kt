@@ -101,8 +101,16 @@ class SpawnerMenu(
 
 		val quantityItem = spawner.settings.quantityItem
 		quantityItem.editMeta {
-			it.itemName(it.itemName().placeholder("spawn_quantity", settings.spawnQuantity))
-			val newLore = it.lore()?.map { line -> line.placeholder("spawn_quantity", settings.spawnQuantity) }?.toMutableList() ?: mutableListOf()
+			it.itemName(
+				it.itemName()
+					.placeholder("spawn_quantity", settings.spawnQuantity)
+					.placeholder("spawner_stacking", spawner.stackAmount)
+			)
+			val newLore = it.lore()?.map { line ->
+				line
+					.placeholder("spawn_quantity", settings.spawnQuantity)
+					.placeholder("spawner_stacking", spawner.stackAmount)
+			}?.toMutableList() ?: mutableListOf()
 			it.lore(newLore)
 		}
 		addSingleItem(quantityItem.toGuiItem(), QUANTITY_ITEM_SLOT)
@@ -115,10 +123,11 @@ class SpawnerMenu(
 
 		val runnable = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, Runnable {
 			val spawnItem = inventory.getItem(SPAWN_RATE_SLOT.getIndex(1))!!
-			val newSpawnTime = ((spawner.lastTrigger + settings.spawnRate.seconds.inWholeMilliseconds) - System.currentTimeMillis()).milliseconds.inWholeSeconds
+			val newSpawnTime = ((spawner.lastTrigger + (settings.spawnRate.seconds.inWholeMilliseconds / (spawner.booster?.rateModifier ?: 1.0))) - System.currentTimeMillis()).milliseconds.inWholeSeconds
 			spawnItem.editMeta {
 				it.lore(listOf(
-					Component.text("Spawn Rate: ${settings.spawnRate}").decoration(TextDecoration.ITALIC, false),
+					Component.text("Spawn Rate: ${settings.spawnRate / (spawner.booster?.rateModifier ?: 1.0)}")
+						.decoration(TextDecoration.ITALIC, false),
 					Component.text("Next Spawn: $newSpawnTime").decoration(TextDecoration.ITALIC, false),
 					Component.text("Stacking: x${spawner.stackAmount}").decoration(TextDecoration.ITALIC, false)
 				))

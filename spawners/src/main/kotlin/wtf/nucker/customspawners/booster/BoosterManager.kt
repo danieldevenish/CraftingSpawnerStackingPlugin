@@ -19,7 +19,7 @@ class BoosterManager {
 				"example",
 				ItemStack(Material.DIAMOND).apply { editMeta { it.displayName(Component.text("Example Booster", NamedTextColor.YELLOW)) } },
 				1.25,
-				0.0,
+				1.0,
 				60,
 				emptyList(),
 				listOf("vanilla-creeper")

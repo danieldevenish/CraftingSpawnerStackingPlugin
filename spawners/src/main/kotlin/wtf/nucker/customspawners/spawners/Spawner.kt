@@ -9,6 +9,7 @@ import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
 import org.bukkit.Bukkit
+import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.OfflinePlayer
 import org.bukkit.block.Block
@@ -96,9 +97,9 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 		val boosterModifier = if(System.currentTimeMillis() - boosterSet < (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
 			booster?.rateModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
 		} else 1.0 // 1.0 (no change) if booster has expired
-		val rate = settings.spawnRate.seconds.inWholeSeconds * boosterModifier
-		if(System.currentTimeMillis() - lastTrigger >= rate.seconds.inWholeMilliseconds) {
+		val rate = settings.spawnRate.seconds.inWholeSeconds / boosterModifier
 
+		if(System.currentTimeMillis() - lastTrigger >= rate.seconds.inWholeMilliseconds) {
 			val mobs = Bukkit.getScheduler().callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.world.getNearbyEntities(area.toBoundingBox()) }.get()
 			if(settings.maxMobs != 0 && mobs.count() >= settings.maxMobs) return false
 
@@ -151,22 +152,25 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 
 			if(block.biome.key.namespace !in settings.conditions.biomeType && settings.conditions.biomeType.isNotEmpty()) return false
 			if(block.world.name !in settings.conditions.worlds && settings.conditions.worlds.isNotEmpty()) return false
-
-			return true
+			if(!block.chunk.isLoaded) return false
+			val nearbyPlayers = Bukkit
+				.getScheduler()
+				.callSyncMethod(Bukkit.getPluginManager().plugins.first()) { block.location.getNearbyPlayers(15.0) }.get()
+			return !nearbyPlayers.isEmpty()
 		}
 		return false
 	}
 
 	internal fun trigger() {
-		val boosterModifier = if(System.currentTimeMillis() - boosterSet < (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
+		val boosterModifier = if(System.currentTimeMillis() - boosterSet <  (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
 			booster?.quantityModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
-		} else 1.0 // 1.0 (no change) if booster has expired
+		} else { // 1.0 (no change) if booster has expired
+			1.0.also { booster = null }
+		}
 
 		// Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists and not expired
 		val amount = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * boosterModifier).toInt()
 		for (i in 1..amount) {
-			lastTrigger = System.currentTimeMillis()
-
 			val spawns: MutableMap<Double, List<SpawnerConfig.SpawnConfig>> = mutableMapOf()
 
 			settings.spawns.forEach {
@@ -182,39 +186,15 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 
 			val toSpawn = WeightedRandomPicker.pickRandom(spawns.map { it.value to it.key }.toMap())
 			toSpawn.forEach { runSpawn(it) }
-
-//			val spawns: MutableMap<String, MutableList<SpawnerConfig.SpawnConfig>> = mutableMapOf()
-//
-//			for (spawn in settings.spawns) {
-//				if(spawn.group == "") continue
-//				if(spawns.containsKey(spawn.group)) {
-//					spawns[spawn.group] = spawns[spawn.group]!!.also { it.add(spawn) }
-//				} else {
-//					spawns[spawn.group] = mutableListOf(spawn)
-//				}
-//			}
-//
-//			settings.spawns.filter { it.group == "" }
-//
-//			if(spawns.isEmpty()) {
-//				val weightedList: Map<SpawnerConfig.SpawnConfig, Double> = settings.spawns
-//					.associateWith { it.chance }
-//
-//			} else {
-//				val weightedGroups: Map<String, Double> = spawns
-//					.map { it.key to it.value.first().chance }
-//					.toMap()
-//				val spawn = WeightedRandomPicker.pickRandom(weightedGroups)
-//
-//				spawns[spawn]!!.forEach {
-//					runSpawn(it)
-//				}
-//			}
 		}
+		lastTrigger = System.currentTimeMillis()
 	}
 
 	private fun runSpawn(spawn: SpawnerConfig.SpawnConfig) {
-		val location = area.generateRandomLocation()
+		var location: Location
+		do {
+			location = area.generateRandomLocation()
+		} while (location.block.isSolid && location.clone().add(0.0, 1.0, 0.0).block.isSolid)
 
 		when(spawn.type) {
 			SpawnerConfig.SpawnEntityType.MOB -> location.world.spawnEntity(location, EntityType.valueOf(spawn.id))

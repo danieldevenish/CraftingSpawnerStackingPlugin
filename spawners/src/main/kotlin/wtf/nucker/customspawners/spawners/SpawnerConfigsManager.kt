@@ -23,6 +23,7 @@ class SpawnerConfigsManager {
 		EntityType
 			.entries
 			.filter { it.isAlive }
+			.filter { it.name.lowercase() !in listOf("player") }
 			.filter { SPAWNER_FOLDER.resolve("vanilla-${it.name.lowercase()}.yml").notExists() }
 			.forEach {
 				val spawns: MutableList<SpawnerConfig.SpawnConfig> = mutableListOf(
