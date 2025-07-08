@@ -37,7 +37,7 @@ class SpawnerMenu(
 	private val spawnerManager: SpawnerManager,
 	private val boosterManager: BoosterManager,
 	private val messages: MessagesConfig
-) : ChestGui(6, Component.text("${spawner.id} spawner").toHolder()) {
+) : ChestGui(6, spawner.settings.menuTitle.toHolder()) {
 
 	private companion object {
 		val HEAD_ITEM_SLOT = Slot.fromXY(4, 1)
