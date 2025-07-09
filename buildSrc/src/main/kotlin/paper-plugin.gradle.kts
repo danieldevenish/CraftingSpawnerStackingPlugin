@@ -2,9 +2,10 @@ package convention
 
 import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
 
+
 plugins {
 	id("convention.paper-project")
-	id("net.minecrell.plugin-yml.paper")
+	id("de.eldoria.plugin-yml.paper")
 	id("xyz.jpenilla.run-paper")
 }
 
