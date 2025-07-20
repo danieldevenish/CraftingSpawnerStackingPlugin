@@ -17,6 +17,7 @@ import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.TextDisplay
 import org.bukkit.inventory.ItemStack
+import wtf.nucker.core.ComponentsKt.placeholder
 import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.util.Area3D
@@ -78,7 +79,10 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 			block.location.toCenterLocation().add(0.0, settings.hologramText.count().toDouble() / 4, 0.0),
 			TextDisplay::class.java
 		).apply {
-			text(Component.join(JoinConfiguration.newlines(), settings.hologramText))
+			text(Component.join(
+				JoinConfiguration.newlines(),
+				settings.hologramText.map { it.placeholder("stacked_amount", stackAmount) }
+			))
 			billboard = Display.Billboard.CENTER
 			isSeeThrough = true
 		}.also {
