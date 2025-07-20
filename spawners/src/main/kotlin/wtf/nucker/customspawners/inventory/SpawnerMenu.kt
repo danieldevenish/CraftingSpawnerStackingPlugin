@@ -122,6 +122,9 @@ class SpawnerMenu(
 		addSingleItem(spawnRateItem.toGuiItem(), SPAWN_RATE_SLOT)
 
 		val runnable = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, Runnable {
+			val quantityItem = inventory.getItem(QUANTITY_ITEM_SLOT.getIndex(1))!!
+			quantityItem.amount = settings.spawnQuantity
+
 			val spawnItem = inventory.getItem(SPAWN_RATE_SLOT.getIndex(1))!!
 			val newSpawnTime = ((spawner.lastTrigger + (settings.spawnRate.seconds.inWholeMilliseconds / (spawner.booster?.rateModifier ?: 1.0))) - System.currentTimeMillis()).milliseconds.inWholeSeconds
 			spawnItem.editMeta {
