@@ -128,7 +128,7 @@ class InfusionMenu(
 		}
 
 
-		val generatedSpawner = spawnerManager.generateSpawnerItem(id)!!
+		val generatedSpawner = spawnerManager.generateSpawnerItem(id, spawner)!!
 		playerData.fuel -= cost
 		storage.updatePlayerData(player.uniqueId, playerData)
 		if(uninfusedItem.amount == 1) event.inventory.remove(uninfusedItem) else uninfusedItem.amount--
