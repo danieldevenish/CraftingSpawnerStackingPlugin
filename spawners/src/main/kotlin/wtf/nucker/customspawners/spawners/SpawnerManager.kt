@@ -201,6 +201,11 @@ class SpawnerManager(
 		val item = event.player.inventory.itemInMainHand
 
 		if(item.itemMeta?.persistentDataContainer?.has(SPAWNER_NAMESPACE) == true) { // Custom spawner
+			if(item.type.name.contains("SPAWN_EGG")) { // Prevent changing spawner type
+				event.isCancelled = true
+				return
+			}
+
 			val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
 
 			if(type == spawner.id) {
