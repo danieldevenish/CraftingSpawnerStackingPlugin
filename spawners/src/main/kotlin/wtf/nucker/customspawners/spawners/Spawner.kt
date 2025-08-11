@@ -5,6 +5,7 @@ import com.willfp.eco.core.items.Items
 import com.willfp.ecoarmor.sets.ArmorSets
 import com.willfp.ecoarmor.sets.ArmorSlot
 import com.willfp.ecomobs.mob.EcoMobs
+import io.lumine.mythic.bukkit.BukkitAdapter
 import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
@@ -205,7 +206,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 			SpawnerConfig.SpawnEntityType.ECO_MOBS -> EcoMobs.getByID(spawn.id)!!.spawn(location, com.willfp.ecomobs.mob.SpawnReason.NATURAL)
 			SpawnerConfig.SpawnEntityType.MYTHIC_MOB -> run {
 				val mob = MythicBukkit.inst().mobManager.getMythicMob(spawn.id).orElse(null)!!
-				mob.mythicEntity.spawn(location, io.lumine.mythic.api.mobs.entities.SpawnReason.SPAWNER)
+				mob.spawn(BukkitAdapter.adapt(location), 1.0)
 			}
 			SpawnerConfig.SpawnEntityType.ITEM -> location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
 			SpawnerConfig.SpawnEntityType.ECO_ITEM -> location.world.dropItemNaturally(location, Items.lookup(spawn.id).item)
