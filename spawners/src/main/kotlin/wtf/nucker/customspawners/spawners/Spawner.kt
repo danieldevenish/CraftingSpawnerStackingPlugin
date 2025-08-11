@@ -1,9 +1,5 @@
 package wtf.nucker.customspawners.spawners
 
-import com.nexomc.nexo.api.NexoItems
-import com.willfp.eco.core.items.Items
-import com.willfp.ecoarmor.sets.ArmorSets
-import com.willfp.ecoarmor.sets.ArmorSlot
 import com.willfp.ecomobs.mob.EcoMobs
 import io.lumine.mythic.bukkit.BukkitAdapter
 import io.lumine.mythic.bukkit.MythicBukkit
@@ -17,8 +13,11 @@ import org.bukkit.block.Block
 import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.TextDisplay
-import org.bukkit.inventory.ItemStack
 import wtf.nucker.core.ComponentsKt.placeholder
+import wtf.nucker.core.item.EcoArmorSet
+import wtf.nucker.core.item.EcoItem
+import wtf.nucker.core.item.MinecraftItem
+import wtf.nucker.core.item.NexoItem
 import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.util.Area3D
@@ -208,14 +207,10 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 				val mob = MythicBukkit.inst().mobManager.getMythicMob(spawn.id).orElse(null)!!
 				mob.spawn(BukkitAdapter.adapt(location), 1.0)
 			}
-			SpawnerConfig.SpawnEntityType.ITEM -> location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
-			SpawnerConfig.SpawnEntityType.ECO_ITEM -> location.world.dropItemNaturally(location, Items.lookup(spawn.id).item)
-			SpawnerConfig.SpawnEntityType.ECO_ARMOR -> run {
-				ArmorSlot.entries.forEach {
-					location.world.dropItemNaturally(location, ArmorSets.getByID(spawn.id)!!.getItemStack(it))
-				}
-			}
-			SpawnerConfig.SpawnEntityType.NEXO_ITEM -> location.world.dropItemNaturally(location, NexoItems.itemFromId(spawn.id)?.build()!!)
+			SpawnerConfig.SpawnEntityType.ITEM -> MinecraftItem(spawn.id).dropItem(location)
+			SpawnerConfig.SpawnEntityType.ECO_ITEM -> EcoItem(spawn.id).dropItem(location)
+			SpawnerConfig.SpawnEntityType.ECO_ARMOR -> EcoArmorSet(spawn.id).dropItem(location)
+			SpawnerConfig.SpawnEntityType.NEXO_ITEM -> NexoItem(spawn.id).dropItem(location)
 		}
 	}
 }
