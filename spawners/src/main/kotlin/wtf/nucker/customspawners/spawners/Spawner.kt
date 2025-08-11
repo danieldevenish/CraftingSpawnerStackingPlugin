@@ -64,7 +64,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	private var hologram = generateHologram() 
 
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
-		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
+		CuboidArea.createCuboidFromBottomCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
 	} else {
 		SphericalArea(block.location, settings.spawnArea.blocksAround)
 	}

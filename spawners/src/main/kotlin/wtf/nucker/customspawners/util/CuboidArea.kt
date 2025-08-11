@@ -25,6 +25,13 @@ data class CuboidArea(
 
 			return CuboidArea(location1, location2)
 		}
+
+		fun createCuboidFromBottomCenter(center: Location, radiusX: Int, radiusY: Int, radiusZ: Int) : CuboidArea {
+			val location1 = Location(center.world, center.x - radiusX, center.y, center.z - radiusZ)
+			val location2 = Location(center.world, center.x + radiusX, center.y + radiusY, center.z + radiusZ)
+
+			return CuboidArea(location1, location2)
+		}
 	}
 
 	override val center: Location
