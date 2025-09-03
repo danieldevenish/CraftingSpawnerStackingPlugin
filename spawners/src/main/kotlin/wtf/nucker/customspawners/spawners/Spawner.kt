@@ -87,7 +87,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 		).apply {
 			text(Component.join(
 				JoinConfiguration.newlines(),
-				settings.hologramText.map { it.placeholder("stacked_amount", stackAmount) }
+				settings.hologramText.map { it.placeholder("spawner_stacking", stackAmount) }
 			))
 			billboard = Display.Billboard.CENTER
 			isSeeThrough = true
