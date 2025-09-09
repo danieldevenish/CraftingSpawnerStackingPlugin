@@ -6,7 +6,6 @@ import com.willfp.ecoarmor.sets.ArmorSlot
 import com.willfp.ecomobs.mob.EcoMobs
 import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.Material
@@ -226,6 +225,7 @@ class SpawnerManager(
 					event.player.inventory.setItemInMainHand(null)
 				}
 				spawner.stackAmount++
+                updateSpawner(spawner)
 				event.player.sendMessage(messages.spawnerStacked
 					.placeholder("spawner", spawner.id)
 					.placeholder("stacked_amount", spawner.stackAmount)
