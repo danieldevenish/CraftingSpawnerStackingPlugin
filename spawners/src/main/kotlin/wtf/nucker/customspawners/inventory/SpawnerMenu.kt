@@ -12,6 +12,7 @@ import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.core.ComponentsKt.placeholder
+import wtf.nucker.core.ComponentsKt.itemPlaceholder
 import wtf.nucker.core.ComponentsKt.placeholderAPI
 import wtf.nucker.core.InventoryFrameworkKt.addSingleItem
 import wtf.nucker.core.InventoryFrameworkKt.backgroundPane
@@ -37,7 +38,13 @@ class SpawnerMenu(
 	private val spawnerManager: SpawnerManager,
 	private val boosterManager: BoosterManager,
 	private val messages: MessagesConfig
-) : ChestGui(6, spawner.settings.menuTitle.toHolder()) {
+) : ChestGui(
+    6,
+    spawner.settings.menuTitle
+        .placeholder("spawner_stacking", spawner.stackAmount)
+        .placeholder("spawn_quantity", spawner.spawnAmount)
+        .toHolder()
+) {
 
 	private companion object {
 		val HEAD_ITEM_SLOT = Slot.fromXY(4, 1)
@@ -57,6 +64,10 @@ class SpawnerMenu(
 		}
 
 		val headItem = settings.headItem
+            .clone()
+            .itemPlaceholder("spawner_stacking", spawner.stackAmount)
+            .itemPlaceholder("spawn_quantity", spawner.spawnAmount)
+        headItem.lore?.forEach { println(it) }
 		addSingleItem(headItem.toGuiItem(), HEAD_ITEM_SLOT)
 
 		val hologramToggleItem = ItemStack(Material.ENDER_EYE)
@@ -100,19 +111,9 @@ class SpawnerMenu(
 		}
 
 		val quantityItem = spawner.settings.quantityItem
-		quantityItem.editMeta {
-			it.itemName(
-				it.itemName()
-					.placeholder("spawn_quantity", settings.spawnQuantity)
-					.placeholder("spawner_stacking", spawner.stackAmount)
-			)
-			val newLore = it.lore()?.map { line ->
-				line
-					.placeholder("spawn_quantity", settings.spawnQuantity)
-					.placeholder("spawner_stacking", spawner.stackAmount)
-			}?.toMutableList() ?: mutableListOf()
-			it.lore(newLore)
-		}
+            .clone()
+            .itemPlaceholder("spawn_quantity", spawner.spawnAmount)
+            .itemPlaceholder("spawner_stacking", spawner.stackAmount)
 		addSingleItem(quantityItem.toGuiItem(), QUANTITY_ITEM_SLOT)
 
 		val spawnRateItem = ItemStack(Material.CLOCK)

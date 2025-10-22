@@ -6,6 +6,7 @@ import net.kyori.adventure.text.minimessage.MiniMessage
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import org.bukkit.inventory.ItemStack
 
 
 object ComponentsKt {
@@ -28,4 +29,19 @@ object ComponentsKt {
 	}
 
 	fun Component.placeholderAPI(sender: CommandSender) = if(sender is Player) placeholderAPI(sender) else this
+
+    fun ItemStack.itemPlaceholder(placeholder: String, value: Any): ItemStack {
+        editMeta { meta ->
+            // use meta.displayName() (qualified) so we operate on the actual meta instance
+            meta.displayName()?.let { current ->
+                meta.displayName(current.placeholder(placeholder, value))
+            }
+
+            // map lore safely using the meta's current lore
+            meta.lore()?.let { lore ->
+                meta.lore(lore.map { it.placeholder(placeholder, value) })
+            }
+        }
+        return this
+    }
 }

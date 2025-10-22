@@ -74,6 +74,13 @@ class SpawnerManager(
 		}, 0L, config.taskFrequency * 20)
 	}
 
+    fun manageShutdown() {
+        spawners.forEach {
+            updateSpawner(it)
+            it.hologram.remove()
+        }
+    }
+
 	fun spawnerData(): List<Spawner> = spawners
 
 	fun generateSpawnerItem(id: String, settings: SpawnerConfig?): ItemStack? {
@@ -236,8 +243,10 @@ class SpawnerManager(
 		}
 
 		event.isCancelled = true
-		val menu = SpawnerMenu(spawner, this, boosterManager, messages)
-		menu.show(event.player)
+        Bukkit.getScheduler().runTask(plugin, Runnable {
+            val menu = SpawnerMenu(spawner, this, boosterManager, messages)
+            menu.show(event.player)
+        })
 	}
 
 	@EventHandler

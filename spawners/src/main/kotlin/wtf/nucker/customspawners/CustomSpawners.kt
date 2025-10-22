@@ -58,6 +58,7 @@ class CustomSpawners : JavaPlugin() {
 	}
 
 	override fun onDisable() {
+        spawnerManager.manageShutdown()
 		CommandAPI.onDisable()
 	}
 

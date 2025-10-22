@@ -33,10 +33,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	var lastTrigger: Long = -1
 		private set
 
-	var stackAmount: Int = stacking
-		internal set
-
-	var booster: Booster? = null
+    var booster: Booster? = null
 		set(value) {
 			field = value
 			boosterSet = System.currentTimeMillis()
@@ -44,6 +41,16 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	var boosterSet: Long = System.currentTimeMillis()
 		internal set
 
+    val boosterModifier
+        get() = if(System.currentTimeMillis() - boosterSet <  (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
+            booster?.quantityModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
+        } else { // 1.0 (no change) if booster has expired
+            1.0.also { booster = null }
+        }
+
+    // Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists and not expired
+    val spawnAmount
+        get() = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * boosterModifier).toInt()
 
   var enableHologram: Boolean = enableHologram
 		set(value) {
@@ -61,7 +68,14 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 			hologram = generateHologram()
 		}
 
-	private var hologram = generateHologram() 
+    var stackAmount: Int = stacking
+        internal set(value) {
+            field = value
+            hologram = generateHologram()
+        }
+
+
+    internal var hologram = generateHologram()
 
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
 		CuboidArea.createCuboidFromBottomCenter(
@@ -172,15 +186,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	}
 
 	internal fun trigger() {
-		val boosterModifier = if(System.currentTimeMillis() - boosterSet <  (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
-			booster?.quantityModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
-		} else { // 1.0 (no change) if booster has expired
-			1.0.also { booster = null }
-		}
-
-		// Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists and not expired
-		val amount = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * boosterModifier).toInt()
-		for (i in 1..amount) {
+		for (i in 1..spawnAmount) {
 			val spawns: MutableMap<Double, List<SpawnerConfig.SpawnConfig>> = mutableMapOf()
 
 			settings.spawns.forEach {
