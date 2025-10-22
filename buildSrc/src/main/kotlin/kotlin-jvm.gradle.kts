@@ -23,20 +23,8 @@ kotlin {
 }
 
 tasks {
-	jar {
-		enabled = false
-	}
-
 	build {
 		dependsOn(shadowJar)
-	}
-
-	artifacts {
-		archives(shadowJar)
-	}
-
-	shadowJar {
-		archiveFileName.set("spawners-$version.jar")
 	}
 
 	javadoc {
