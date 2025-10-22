@@ -5,6 +5,7 @@ import com.willfp.eco.core.items.Items
 import com.willfp.ecoarmor.sets.ArmorSets
 import com.willfp.ecoarmor.sets.ArmorSlot
 import com.willfp.ecomobs.mob.EcoMobs
+import io.lumine.mythic.bukkit.BukkitAdapter
 import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.JoinConfiguration
@@ -17,6 +18,7 @@ import org.bukkit.entity.Display
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.TextDisplay
 import org.bukkit.inventory.ItemStack
+import wtf.nucker.core.ComponentsKt.placeholder
 import wtf.nucker.customspawners.booster.Booster
 import wtf.nucker.customspawners.config.SpawnerConfig
 import wtf.nucker.customspawners.util.Area3D
@@ -31,10 +33,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	var lastTrigger: Long = -1
 		private set
 
-	var stackAmount: Int = stacking
-		internal set
-
-	var booster: Booster? = null
+    var booster: Booster? = null
 		set(value) {
 			field = value
 			boosterSet = System.currentTimeMillis()
@@ -42,6 +41,16 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	var boosterSet: Long = System.currentTimeMillis()
 		internal set
 
+    val boosterModifier
+        get() = if(System.currentTimeMillis() - boosterSet <  (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
+            booster?.quantityModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
+        } else { // 1.0 (no change) if booster has expired
+            1.0.also { booster = null }
+        }
+
+    // Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists and not expired
+    val spawnAmount
+        get() = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * boosterModifier).toInt()
 
   var enableHologram: Boolean = enableHologram
 		set(value) {
@@ -59,10 +68,22 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 			hologram = generateHologram()
 		}
 
-	private var hologram = generateHologram() 
+    var stackAmount: Int = stacking
+        internal set(value) {
+            field = value
+            hologram = generateHologram()
+        }
+
+
+    internal var hologram = generateHologram()
 
 	private val area: Area3D = if(settings.spawnArea.type == SpawnerConfig.SpawnAreaType.SQUARE) {
-		CuboidArea.createCuboidFromCenter(block.location, settings.spawnArea.blocksAround, settings.spawnArea.blocksAbove, settings.spawnArea.blocksAround)
+		CuboidArea.createCuboidFromBottomCenter(
+			block.location.add(.0, 1.0, .0),
+			settings.spawnArea.blocksAround,
+			settings.spawnArea.blocksAbove,
+			settings.spawnArea.blocksAround
+		)
 	} else {
 		SphericalArea(block.location, settings.spawnArea.blocksAround)
 	}
@@ -78,7 +99,10 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 			block.location.toCenterLocation().add(0.0, settings.hologramText.count().toDouble() / 4, 0.0),
 			TextDisplay::class.java
 		).apply {
-			text(Component.join(JoinConfiguration.newlines(), settings.hologramText))
+			text(Component.join(
+				JoinConfiguration.newlines(),
+				settings.hologramText.map { it.placeholder("spawner_stacking", stackAmount) }
+			))
 			billboard = Display.Billboard.CENTER
 			isSeeThrough = true
 		}.also {
@@ -162,15 +186,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 	}
 
 	internal fun trigger() {
-		val boosterModifier = if(System.currentTimeMillis() - boosterSet <  (booster?.duration?.seconds?.inWholeMilliseconds ?: 0)) {
-			booster?.quantityModifier ?: 1.0 // booster rate, or 1 (no change) if no booster
-		} else { // 1.0 (no change) if booster has expired
-			1.0.also { booster = null }
-		}
-
-		// Spawn quantity, multiplied by the amount of stacking, modified by the booster modifier if it exists and not expired
-		val amount = round(settings.spawnQuantity.toDouble() * stackAmount.toDouble() * boosterModifier).toInt()
-		for (i in 1..amount) {
+		for (i in 1..spawnAmount) {
 			val spawns: MutableMap<Double, List<SpawnerConfig.SpawnConfig>> = mutableMapOf()
 
 			settings.spawns.forEach {
@@ -201,7 +217,7 @@ class Spawner(val id: String, settings: SpawnerConfig, val block: Block, val pla
 			SpawnerConfig.SpawnEntityType.ECO_MOBS -> EcoMobs.getByID(spawn.id)!!.spawn(location, com.willfp.ecomobs.mob.SpawnReason.NATURAL)
 			SpawnerConfig.SpawnEntityType.MYTHIC_MOB -> run {
 				val mob = MythicBukkit.inst().mobManager.getMythicMob(spawn.id).orElse(null)!!
-				mob.mythicEntity.spawn(location, io.lumine.mythic.api.mobs.entities.SpawnReason.SPAWNER)
+				mob.spawn(BukkitAdapter.adapt(location), 1.0)
 			}
 			SpawnerConfig.SpawnEntityType.ITEM -> location.world.dropItemNaturally(location, ItemStack(Material.valueOf(spawn.id)))
 			SpawnerConfig.SpawnEntityType.ECO_ITEM -> location.world.dropItemNaturally(location, Items.lookup(spawn.id).item)

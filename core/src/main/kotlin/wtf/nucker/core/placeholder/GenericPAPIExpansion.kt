@@ -18,7 +18,7 @@ abstract class GenericPAPIExpansion : PlaceholderExpansion() {
 	override fun persist(): Boolean = true
 
 	override fun onRequest(player: OfflinePlayer?, params: String): String? {
-		val placeholder = subPlaceholders.firstOrNull { it.match(params) }.also { println("it=$it") } ?: return null
+		val placeholder = subPlaceholders.firstOrNull { it.match(params) } ?: return null
 		return placeholder.parse(player, params)
 	}
 }

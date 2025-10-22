@@ -6,7 +6,7 @@ import com.willfp.ecoarmor.sets.ArmorSlot
 import com.willfp.ecomobs.mob.EcoMobs
 import io.lumine.mythic.bukkit.MythicBukkit
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
+import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
@@ -20,6 +20,7 @@ import org.bukkit.event.block.BlockBreakEvent
 import org.bukkit.event.block.BlockPlaceEvent
 import org.bukkit.event.entity.SpawnerSpawnEvent
 import org.bukkit.event.player.PlayerInteractEvent
+import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 import wtf.nucker.core.ComponentsKt.placeholder
@@ -73,21 +74,32 @@ class SpawnerManager(
 		}, 0L, config.taskFrequency * 20)
 	}
 
+    fun manageShutdown() {
+        spawners.forEach {
+            updateSpawner(it)
+            it.hologram.remove()
+        }
+    }
+
 	fun spawnerData(): List<Spawner> = spawners
 
-	fun generateSpawnerItem(name: String): ItemStack? {
-		if(configs[name] == null) return null
+	fun generateSpawnerItem(id: String, settings: SpawnerConfig?): ItemStack? {
+		if(configs[id] == null) return null
 		val item = ItemStack(Material.SPAWNER)
 		item.editMeta {
-			it.itemName(Component.text(name, NamedTextColor.LIGHT_PURPLE))
-			it.persistentDataContainer.set(SPAWNER_NAMESPACE, PersistentDataType.STRING, name)
+			it.itemName(settings?.itemName ?: Component.text("$id spawner"))
+			settings?.itemLore
+				?.map { it.decoration(TextDecoration.ITALIC, false) }
+				.apply { it.lore(this) }
+			it.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP)
+			it.persistentDataContainer.set(SPAWNER_NAMESPACE, PersistentDataType.STRING, id)
 		}
 		return item
 	}
 
 	fun generateUninfusedSpawnerItem(name: String): ItemStack? {
 		val config = configs[name] ?: return null
-		val item = config.infusionSettings.getOrNull()?.item ?: return generateSpawnerItem(name)
+		val item = config.infusionSettings.getOrNull()?.item ?: return generateSpawnerItem(name, config)
 		item.editMeta {
 			it.persistentDataContainer.set(INFUSE_NAMESPACE, PersistentDataType.STRING, name)
 		}
@@ -178,11 +190,12 @@ class SpawnerManager(
 
 		val spawner = spawners.firstOrNull { it.block.location == event.block.location }
 		val itemToDrop = if(spawner != null) {
-			generateSpawnerItem(spawner.id)!!
+			generateSpawnerItem(spawner.id, spawner.settings)!!
 		} else {
 			val spawnerState = event.block.state as? CreatureSpawner
 			if(spawnerState?.spawnedType == null) return
-			generateSpawnerItem("vanilla-${spawnerState.spawnedType!!.name.lowercase()}")!!
+
+			generateSpawnerItem("vanilla-${spawnerState.spawnedType!!.name.lowercase()}", null)!!
 		}
 
 		event.isDropItems = false
@@ -201,6 +214,11 @@ class SpawnerManager(
 		val item = event.player.inventory.itemInMainHand
 
 		if(item.itemMeta?.persistentDataContainer?.has(SPAWNER_NAMESPACE) == true) { // Custom spawner
+			if(item.type.name.contains("SPAWN_EGG")) { // Prevent changing spawner type
+				event.isCancelled = true
+				return
+			}
+
 			val type = item.itemMeta.persistentDataContainer.get(SPAWNER_NAMESPACE, PersistentDataType.STRING)!!
 
 			if(type == spawner.id) {
@@ -214,6 +232,7 @@ class SpawnerManager(
 					event.player.inventory.setItemInMainHand(null)
 				}
 				spawner.stackAmount++
+                updateSpawner(spawner)
 				event.player.sendMessage(messages.spawnerStacked
 					.placeholder("spawner", spawner.id)
 					.placeholder("stacked_amount", spawner.stackAmount)
@@ -224,8 +243,10 @@ class SpawnerManager(
 		}
 
 		event.isCancelled = true
-		val menu = SpawnerMenu(spawner, this, boosterManager, messages)
-		menu.show(event.player)
+        Bukkit.getScheduler().runTask(plugin, Runnable {
+            val menu = SpawnerMenu(spawner, this, boosterManager, messages)
+            menu.show(event.player)
+        })
 	}
 
 	@EventHandler

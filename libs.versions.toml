@@ -1,23 +1,23 @@
 [versions]
-kotlin = "2.0.21"
-shadow = "8.3.5"
+kotlin = "2.2.0"
+shadow = "9.0.0-rc1"
 
-userdev = "2.0.0-beta.12"
-pluginyml = "0.6.0"
+userdev = "2.0.0-beta.18"
+pluginyml = "0.7.1"
 runtask = "2.3.1"
 
-mysql = "8.0.33"
-configurate = "4.1.2"
-commandapi = "9.7.0"
-inventoryFramework = "0.10.19"
+mysql = "9.3.0"
+configurate = "4.2.0"
+commandapi = "10.1.1"
+inventoryFramework = "0.11.1"
 placeholderapi = "2.11.6"
 
-eco = "6.74.5"
-ecoarmor = "8.71.2"
-ecomobs = "10.17.0"
-mythicmobs = "5.6.1"
-nexo = "0.7.0"
-itemsAdder = "4.0.2-beta-release-11"
+eco = "6.76.2"
+ecoarmor = "8.74.0"
+ecomobs = "10.20.0"
+mythicmobs = "5.9.0"
+nexo = "1.8.0"
+itemsAdder = "4.0.10"
 
 
 [libraries]
@@ -25,10 +25,10 @@ kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", ver
 shadow = { module = "com.gradleup.shadow:com.gradleup.shadow.gradle.plugin", version.ref = "shadow" }
 
 userdev = { module = "io.papermc.paperweight.userdev:io.papermc.paperweight.userdev.gradle.plugin", version.ref = "userdev" }
-pluginyml = { module = "net.minecrell.plugin-yml.paper:net.minecrell.plugin-yml.paper.gradle.plugin", version.ref = "pluginyml" }
+pluginyml = { module = "de.eldoria.plugin-yml.paper:de.eldoria.plugin-yml.paper.gradle.plugin", version.ref = "pluginyml" }
 runtask = { module = "xyz.jpenilla.run-paper:xyz.jpenilla.run-paper.gradle.plugin", version.ref = "runtask" }
 
-mysql = { module = "mysql:mysql-connector-java", version.ref = "mysql" }
+mysql = { module = "com.mysql:mysql-connector-j", version.ref = "mysql" }
 configurate-yaml = { module = "org.spongepowered:configurate-yaml", version.ref = "configurate" }
 configurate-kotlin = { module = "org.spongepowered:configurate-extra-kotlin", version.ref = "configurate" }
 commandapi = { module = "dev.jorel:commandapi-bukkit-shade-mojang-mapped", version.ref = "commandapi" }

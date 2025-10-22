@@ -23,6 +23,9 @@ data class SpawnerConfig(
 	@Comment("Leave lists empty for no condition checks")
 	val conditions: SpawnConditions = SpawnConditions(),
 	val hologramText: List<Component> = listOf(Component.text("Spawner Name", NamedTextColor.RED)),
+	val itemName: Component = Component.text("Spawner Name", NamedTextColor.RED),
+	val itemLore: List<Component> = listOf(Component.text("Spawns mob every 15 seconds", NamedTextColor.LIGHT_PURPLE)),
+	val menuTitle: Component = Component.text("Spawner Name", NamedTextColor.RED),
 	val headItem: ItemStack = ItemStack(Material.CREEPER_HEAD),
 	val quantityItem: ItemStack = ItemStack(Material.PAPER).apply {
 		editMeta {
