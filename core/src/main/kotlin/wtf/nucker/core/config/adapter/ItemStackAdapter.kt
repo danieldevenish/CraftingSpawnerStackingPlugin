@@ -5,6 +5,7 @@ import com.willfp.eco.core.items.Items
 import com.willfp.ecoarmor.sets.ArmorSets
 import com.willfp.ecoarmor.sets.ArmorSlot
 import dev.lone.itemsadder.api.CustomStack
+import me.arcaniax.hdb.api.HeadDatabaseAPI
 import net.kyori.adventure.text.Component
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
@@ -27,6 +28,7 @@ class ItemStackAdapter : Adapter<ItemStack> {
 			ItemStackYamlSchema.ItemType.ECO_ARMOR -> ArmorSets.getByID(schema.id)!!.getItemStack(ArmorSlot.getSlot(schema.armorSlot!!)!!)
 			ItemStackYamlSchema.ItemType.ITEM_ADDER -> CustomStack.getInstance(schema.id)!!.itemStack
 			ItemStackYamlSchema.ItemType.NEXO -> NexoItems.itemFromId(schema.id)?.build()!!
+            ItemStackYamlSchema.ItemType.HEADS_DB -> HeadDatabaseAPI().getItemHead(schema.id)!!
 			ItemStackYamlSchema.ItemType.MINECRAFT -> ItemStack(Material.valueOf(schema.id)).also { item ->
 				schema.meta?.apply {
 					item.amount = amount
@@ -76,6 +78,13 @@ class ItemStackAdapter : Adapter<ItemStack> {
 					null
 				))
 			}
+            HeadDatabaseAPI().getItemID(item)?.apply {
+                node.set(ItemStackYamlSchema(
+                    ItemStackYamlSchema.ItemType.HEADS_DB,
+                    this,
+                    null
+                ))
+            }
 		} catch (_: NoClassDefFoundError) {} // No ecoitems insta;
 
 		node.set(ItemStackYamlSchema(
@@ -116,7 +125,8 @@ class ItemStackAdapter : Adapter<ItemStack> {
 			ECO_ITEM,
 			ECO_ARMOR,
 			ITEM_ADDER,
-			NEXO
+			NEXO,
+            HEADS_DB
 		}
 	}
 }

@@ -29,6 +29,7 @@ dependencies {
     compileOnly(libs.eco.mobs)
     compileOnly(libs.mythicmobs)
     compileOnly(libs.nexo)
+    compileOnly(libs.headsdb)
 }
 
 tasks {
