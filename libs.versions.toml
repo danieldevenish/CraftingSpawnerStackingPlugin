@@ -18,7 +18,7 @@ ecomobs = "10.20.0"
 mythicmobs = "5.9.0"
 nexo = "1.8.0"
 itemsAdder = "4.0.10"
-
+headsdb = "1.3.2"
 
 [libraries]
 kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -42,5 +42,6 @@ eco-mobs = { module = "com.willfp:EcoMobs", version.ref = "ecomobs" }
 mythicmobs = { module = "io.lumine:Mythic-Dist", version.ref = "mythicmobs" }
 nexo = { module = "com.nexomc:nexo", version.ref = "nexo" }
 itemsAdder = { module = "dev.lone:api-itemsadder", version.ref = "itemsAdder" }
+headsdb = { module = "com.arcaniax:HeadDatabase-API", version.ref = "headsdb" }
 
 [bundles]

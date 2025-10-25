@@ -18,4 +18,5 @@ dependencies {
     compileOnly(libs.eco.armor)
     compileOnly(libs.nexo)
     compileOnly(libs.itemsAdder)
+    compileOnly(libs.headsdb)
 }
